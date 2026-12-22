@@ -1,3 +1,4 @@
+import "../i18n"
 import QtQuick
 import qs.Ui
 
@@ -9,8 +10,8 @@ BarIndicator {
   active: idleService ? idleService.stayAwake : false
   activeText: "󰅶"
   inactiveText: "󰅶"
-  activeTooltipText: "Allow Idle Lock & Screensaver"
-  inactiveTooltipText: "Stay Awake"
+  activeTooltipText: PebbleText.t("Allow Idle Lock & Screensaver")
+  inactiveTooltipText: PebbleText.t("Stay Awake")
 
   function toggle() {
     if (root.idleService) root.idleService.setIdleEnabled(root.active)

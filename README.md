@@ -237,6 +237,17 @@ chip), and leaves your real shell, config and state alone.
 
 ## Make it yours
 
+**Language.** On Omarchy versions with Italian language support, press
+`Super + Ctrl + Alt + L` or open **Quick controls → Language** to choose
+**Italiano** or **English**. This changes the Omarchy language for the desktop
+and newly launched apps. Omarchy restarts the shell when you switch.
+The full list of languages remains available in Omarchy’s Setup menu.
+
+Pebble translates its bundled panels, settings, menu and Fastfetch dashboard
+when Italian is selected. You can still search the menu and emoji picker in
+English. Missing translations fall back to English. The four external plugins
+manage their own translations.
+
 **Name.** The menu title and the fastfetch heading read one setting. Add this to `~/.config/omarchy/extensions/omarchy-menu.jsonc`:
 
 ```jsonc

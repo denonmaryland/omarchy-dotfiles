@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import QtQuick.Effects
 import qs.Commons as Commons
@@ -15,7 +16,8 @@ Item {
   property string page: "appearance"   // remembered across opens and restarts
   property string route: ""
   property bool scanned: false
-  property var pages: []               // the registry, in nav order
+  property var rawPages: []
+  readonly property var pages: PebbleText.pages(rawPages)               // the registry, in nav order
 
   readonly property string stateFile: Quickshell.env("HOME") + "/.local/state/denon-settings.json"
 
@@ -31,7 +33,7 @@ Item {
     blockLoading: true
     onLoaded: {
       var index = JSON.parse(text())
-      root.pages = index.pages.filter(function(p) { return /^[a-z0-9-]+$/.test(p.id) })
+      root.rawPages = index.pages.filter(function(p) { return /^[a-z0-9-]+$/.test(p.id) })
       root.scanned = true
       root.settle()
     }
@@ -42,7 +44,7 @@ Item {
     if (key === "sidebar") key = "rail"
     if (key === "") return null
     for (var i = 0; i < pages.length; i++)
-      if (pages[i].id === key || pages[i].title.toLowerCase() === key) return pages[i]
+      if (pages[i].id === key || rawPages[i].title.toLowerCase() === key || pages[i].title.toLowerCase() === key) return pages[i]
     return null
   }
 
@@ -237,15 +239,15 @@ Item {
                     kind: "ghost"
                     small: true
                     icon: "close"
-                    tooltip: "Close settings"
+                    tooltip: PebbleText.t("Close settings")
                     tooltipShortcut: "Esc"
-                    Accessible.name: "Close settings"
+                    Accessible.name: PebbleText.t("Close settings")
                     onClicked: root.hide()
                   }
                   Text {
                     x: 10
                     y: win.pebble ? 0 : 6
-                    text: "Settings"
+                    text: PebbleText.t("Settings")
                     color: Kit.SgTheme.text
                     font.family: Kit.SgTheme.font
                     font.pixelSize: win.pebble ? 25 : 14
@@ -257,7 +259,7 @@ Item {
                   id: search
                   width: parent.width
                   small: !win.pebble
-                  placeholderText: "Search settings"
+                  placeholderText: PebbleText.t("Search settings")
                   count: win.hits.length
                   onTextChanged: win.query = text
                   onAccepted: if (win.hits.length) root.go(win.hits[0].id, "")
@@ -345,7 +347,7 @@ Item {
                   x: 10
                   width: parent.width - 20
                   topPadding: 8
-                  text: "No settings match."
+                  text: PebbleText.t("No settings match.")
                   textFormat: Text.PlainText
                   wrapMode: Text.Wrap
                   color: Kit.SgTheme.faint

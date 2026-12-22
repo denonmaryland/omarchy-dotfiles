@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -61,12 +62,12 @@ Item {
   function contextLine(message) {
     var text = String(message || "").trim()
     var m = text.match(/^Authentication is (?:needed|required) to (.+?)\.?$/i)
-    if (m && !/^run /i.test(m[1])) return (fingerprintMode ? "Touch the reader to " : "Password to ") + m[1]
+    if (m && !/^run /i.test(m[1])) return (fingerprintMode ? PebbleText.t("Touch the reader to ") : PebbleText.t("Password to ")) + m[1]
     return authorizationLabel(text)
   }
 
   function authorizationLabel(message) {
-    return PolkitModel.authorizationLabel(message)
+    return PolkitModel.authorizationLabel(message, PebbleText.t)
   }
 
   function loadPamConfig(raw) {
@@ -93,7 +94,7 @@ Item {
     var flow = polkitAgent.flow
     if (!flow) return
 
-    currentMessage = String(flow.message || "Authentication is needed...")
+    currentMessage = String(flow.message || PebbleText.t("Authentication is needed..."))
     currentPrompt = String(flow.inputPrompt || "")
     currentSupplementary = String(flow.supplementaryMessage || "")
     responseRequired = !!flow.isResponseRequired
@@ -395,7 +396,7 @@ Item {
           anchors.left: passwordInput.left
           anchors.leftMargin: passwordInput.activeFocus && !root.submitted && !root.errorFlash ? Style.space(10) : 0
           anchors.verticalCenter: parent.verticalCenter
-          text: root.errorFlash ? "Wrong password" : (root.submitted ? "Checking…" : (root.currentPrompt.trim() && !/^password:?$/i.test(root.currentPrompt.trim()) ? root.currentPrompt.trim().replace(/:$/, "") : "Password"))
+          text: root.errorFlash ? PebbleText.t("Wrong password") : (root.submitted ? PebbleText.t("Checking…") : (root.currentPrompt.trim() && !/^password:?$/i.test(root.currentPrompt.trim()) ? root.currentPrompt.trim().replace(/:$/, "") : "Password"))
           color: root.errorFlash ? Commons.Color.polkit.textError : root.foreground
           opacity: root.errorFlash ? 1 : 0.4
           font.family: root.fontFamily
@@ -455,7 +456,7 @@ Item {
         maximumLineCount: 2
         elide: Text.ElideRight
         textFormat: Text.PlainText
-        text: root.errorFlash ? "Wrong password — try again" : root.contextLine(root.currentMessage)
+        text: root.errorFlash ? PebbleText.t("Wrong password — try again") : root.contextLine(root.currentMessage)
         color: root.errorFlash ? Commons.Color.polkit.textError : Util.alpha(root.foreground, 0.82)
         font.family: root.fontFamily
         font.pixelSize: Style.font.bodySmall + 1

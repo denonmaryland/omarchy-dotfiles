@@ -1,3 +1,4 @@
+import "../i18n"
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Shapes
@@ -417,13 +418,13 @@ PanelWindow {
       }
       SgButton {
         x: -6
-        text: "Quick controls"
+        text: PebbleText.t("Quick controls")
         icon: "arrowLeft"
         kind: "ghost"
         small: true
-        tooltip: "Back to Settings"
+        tooltip: PebbleText.t("Back to Settings")
         tooltipShortcut: "Alt+Left"
-        Accessible.name: "Back to Quick controls"
+        Accessible.name: PebbleText.t("Back to Quick controls")
         onClicked: returnRow.back()
       }
       Rectangle {

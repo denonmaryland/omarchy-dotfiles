@@ -5,6 +5,7 @@
 // order: 60
 // subtitle: Position, motion and corners.
 // keywords: rail, edge, position, movement, speed, grip, trail, bar, frame
+import "../../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -21,8 +22,8 @@ Column {
   readonly property var motion: pebbleRail && Kit.PanelMotion.bar.railSettings
     ? RailPresets.presets[Kit.PanelMotion.bar.railSettings.preset] : null
   Settings.PageHeader {
-    title: "Rail"
-    subtitle: "Choose an edge or drag the rail there."
+    title: PebbleText.t("Rail")
+    subtitle: PebbleText.t("Choose an edge or drag the rail there.")
   }
 
   // Use the same position setter as a drag. The shell owns persistence and
@@ -32,11 +33,12 @@ Column {
     width: parent.width
     spacing: 10
     Repeater {
-      model: page.pebbleRail ? ["Left", "Top", "Right", "Bottom"] : []
+      model: page.pebbleRail ? [PebbleText.t("Left"), PebbleText.t("Top"), PebbleText.t("Right"), PebbleText.t("Bottom")] : []
       Kit.SgChoiceCard {
         id: choice
+        required property int index
         required property string modelData
-        readonly property string edge: modelData.toLowerCase()
+        readonly property string edge: ["left", "top", "right", "bottom"][index]
         readonly property bool vertical: edge === "left" || edge === "right"
         width: Math.floor((parent.width - 30) / 4)
         previewHeight: Math.round((width - 20) * 0.68)
@@ -97,10 +99,10 @@ Column {
     visible: page.pebbleRail
     width: parent.width
     Kit.SgGroupRow {
-      title: page.motion ? "Movement  ·  " + page.motion.label : "Custom movement"
-      subtitle: page.motion ? page.motion.sub : "Adjust speed, grip and trail in Studio"
+      title: page.motion ? PebbleText.t("Movement  ·  ") + PebbleText.t(page.motion.label) : PebbleText.t("Custom movement")
+      subtitle: page.motion ? PebbleText.t(page.motion.sub) : PebbleText.t("Adjust speed, grip and trail in Studio")
       Kit.SgButton {
-        text: "Open Studio"
+        text: PebbleText.t("Open Studio")
         icon: "settings"
         onClicked: {
           Quickshell.execDetached(["omarchy-shell", "denon.studio.page", "show", "rail"])
@@ -109,10 +111,10 @@ Column {
       }
     }
     Kit.SgGroupRow {
-      title: "Rail and frame"
-      subtitle: "Adjust the corners separately from your windows"
+      title: PebbleText.t("Rail and frame")
+      subtitle: PebbleText.t("Adjust the corners separately from your windows")
       Kit.SgButton {
-        text: "Shape"
+        text: PebbleText.t("Shape")
         icon: "app"
         onClicked: if (page.host) page.host.open("windows/shape")
       }
@@ -120,7 +122,7 @@ Column {
   }
   Text {
     visible: !page.pebbleRail
-    text: "Choose Pebble Shell as your bar to position the rail."
+    text: PebbleText.t("Choose Pebble Shell as your bar to position the rail.")
     color: Kit.SgTheme.muted
     font.family: Kit.SgTheme.font
     font.pixelSize: 13

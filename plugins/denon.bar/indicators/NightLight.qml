@@ -1,3 +1,4 @@
+import "../i18n"
 import QtQuick
 import qs.Ui
 
@@ -9,8 +10,8 @@ BarIndicator {
   active: nightlightService ? nightlightService.enabled : false
   activeText: "󰔎"
   inactiveText: "󰔎"
-  activeTooltipText: "Day Light"
-  inactiveTooltipText: "Night Light"
+  activeTooltipText: PebbleText.t("Day Light")
+  inactiveTooltipText: PebbleText.t("Night Light")
 
   function toggle() {
     if (root.nightlightService) root.nightlightService.setNightlight(!root.active)

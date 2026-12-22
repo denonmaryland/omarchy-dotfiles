@@ -57,19 +57,21 @@ function bandLabel(band) {
 // Under Automatic the pills are hidden, so the header carries the live band
 // instead -- "WI-FI BAND: 2.4GHZ". Once a band is pinned the pills are on
 // screen and say it themselves, so the header drops back to a plain label.
-function bandSectionTitle(selected, current) {
-  if (selected !== "auto") return "WI-FI BAND"
+function bandSectionTitle(selected, current, tr) {
+  var t = tr || function(s) { return s }
+  if (selected !== "auto") return t("WI-FI BAND")
 
   var label = bandLabel(current)
-  if (label === "") return "WI-FI BAND"
+  if (label === "") return t("WI-FI BAND")
 
-  return "WI-FI BAND: " + label.toUpperCase()
+  return t("WI-FI BAND: ") + label.toUpperCase()
 }
 
-function bandTooltip(band) {
-  if (band === "auto") return "Let Wi-Fi pick the band"
+function bandTooltip(band, tr) {
+  var t = tr || function(s) { return s }
+  if (band === "auto") return t("Let Wi-Fi pick the band")
   if (!band) return ""
-  return "Stay on " + bandLabel(band)
+  return t("Stay on ") + bandLabel(band)
 }
 
 function parseBandStatus(raw) {

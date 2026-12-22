@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import Quickshell
 import Quickshell.Io
@@ -297,6 +298,13 @@ Item {
     return MenuModel.parseMenuJsonc(raw)
   }
 
+  Connections {
+    target: PebbleText
+    function onMenuChanged() { Qt.callLater(root.rebuildItemsFromSources) }
+    function onCanSwitchChanged() { Qt.callLater(root.rebuildItemsFromSources) }
+    function onStringsChanged() { Qt.callLater(root.rebuildItemsFromSources) }
+  }
+
   // Merge defaults + user extension. Later entries override earlier ones
   // on a per-key basis (so the user can tweak label/icon/action without
   // re-declaring the whole row).
@@ -304,7 +312,8 @@ Item {
     // Extension rows written for `style.*` follow the section to
     // `appearance.*` on Omarchy 4.5 (and back on 4.0).
     var userItems = MenuModel.remapRenamedSections(root.defaultMenuItems, root.userMenuItems)
-    var mergedMenu = MenuModel.mergeMenuSources(root.defaultMenuItems, userItems)
+    var mergedMenu = MenuModel.localizedMenu(root.defaultMenuItems, userItems, PebbleText.menu,
+                                             PebbleText.canSwitch, PebbleText.language, PebbleText.t)
     // Omarchy 4.5's Apps row also carries a dock action; a row this menu can
     // fill from its own provider stays that submenu.
     mergedMenu.items = MenuModel.preferProviderSubmenus(mergedMenu.items, root.providerNames())
@@ -449,6 +458,10 @@ Item {
       if (!line) continue
       var parts = line.split("\t")
       var label = parts[0] || ""
+      if (providerKey === "power-profiles" && PebbleText.italian) {
+        var labelKeys = {"power-saver": "Power saver", balanced: "Balanced", performance: "Performance"}
+        if (labelKeys[label]) label = PebbleText.t(labelKeys[label])
+      }
       var value = parts[1] || parts[0] || ""
       var current = parts[2] || ""
       if (!label) continue
@@ -996,7 +1009,7 @@ Item {
   function openDmenu(payload) {
     requestSerial += 1
     mode = payload.mode === "input" ? "input" : "select"
-    dmenuPrompt = String(payload.prompt || (mode === "input" ? "Input" : "Select"))
+    dmenuPrompt = String(payload.prompt || (mode === "input" ? PebbleText.t("Input") : PebbleText.t("Select")))
     dmenuOptions = Array.isArray(payload.options) ? payload.options : []
     selectionFile = String(payload.selectionFile || "")
     doneFile = String(payload.doneFile || "")
@@ -1422,8 +1435,8 @@ Item {
           anchors.fill: parent
           opened: root.deleteConfirmOpen
           z: 10
-          message: "Do you want to uninstall " + ((root.deleteTarget && root.deleteTarget.label) || "") + "?"
-          confirmText: "Uninstall"
+          message: PebbleText.t("Do you want to uninstall ") + ((root.deleteTarget && root.deleteTarget.label) || "") + "?"
+          confirmText: PebbleText.t("Uninstall")
           background: root.background
           foreground: root.foreground
           scrim: root.scrim
@@ -1485,11 +1498,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             kind: "ghost"
             icon: "settings"
-            text: "Quick controls"
+            text: PebbleText.t("Quick controls")
             small: true
-            tooltip: "Open Quick controls"
+            tooltip: PebbleText.t("Open Quick controls")
             tooltipShortcut: "Ctrl+,"
-            Accessible.name: "Open Quick controls"
+            Accessible.name: PebbleText.t("Open Quick controls")
             onClicked: root.quickControls()
           }
           Text {
@@ -1501,8 +1514,8 @@ Item {
             anchors.right: controlsButton.visible ? controlsButton.left : headerBadge.visible ? headerBadge.left : parent.right
             anchors.verticalCenter: parent.verticalCenter
             text: root.filterText || (root.dmenuActive ? (root.dmenuPrompt + "…")
-              : tideHeader ? (root.activeMenu === "root" && menuTitle === "OMARCHY" ? "What do you need?" : menuTitle)
-              : ("Search " + menuTitle + "…"))
+              : tideHeader ? (root.activeMenu === "root" && menuTitle === "OMARCHY" ? PebbleText.t("What do you need?") : menuTitle)
+              : (PebbleText.t("Search ") + menuTitle + "…"))
             anchors.leftMargin: tideHeader ? Style.space(4) : Style.space(10)
             anchors.rightMargin: Style.space(tideHeader ? 24 : 10)
             color: root.foreground
@@ -1836,7 +1849,7 @@ Item {
 
             Text {
               textFormat: Text.PlainText
-              text: root.filterText ? "No matches for “" + root.filterText + "”" : "Nothing here yet"
+              text: root.filterText ? PebbleText.t("No matches for “") + root.filterText + "”" : PebbleText.t("Nothing here yet")
               color: root.foreground
               opacity: 0.7
               font.family: root.fontFamily
@@ -1866,7 +1879,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: Style.space(2)
             visible: !root.dmenuActive && parent.width > keyHints.width + implicitWidth + Style.space(36)
-            text: "Ctrl K   palette"
+            text: PebbleText.t("Ctrl K   palette")
             font.family: root.fontFamily
             font.pixelSize: Style.font.bodySmall
             color: paletteButton.containsMouse ? root.tideAccent : Util.alpha(root.foreground, 0.65)
@@ -1890,8 +1903,8 @@ Item {
 
             Repeater {
               model: root.activeMenu === "root"
-                ? [["↑↓", root.tide ? "navigate" : "Navigate"], ["↵", root.tide ? "open" : "Open"], ["esc", root.tide ? "close" : "Close"]]
-                : [["↑↓", root.tide ? "navigate" : "Navigate"], ["↵", root.tide ? "open" : "Open"], ["←", root.tide ? "back" : "Back"], ["esc", root.tide ? "close" : "Close"]]
+                ? [["↑↓", root.tide ? PebbleText.t("navigate") : PebbleText.t("Navigate")], ["↵", root.tide ? PebbleText.t("open") : PebbleText.t("Open")], ["esc", root.tide ? PebbleText.t("close") : PebbleText.t("Close")]]
+                : [["↑↓", root.tide ? PebbleText.t("navigate") : PebbleText.t("Navigate")], ["↵", root.tide ? PebbleText.t("open") : PebbleText.t("Open")], ["←", root.tide ? PebbleText.t("back") : PebbleText.t("Back")], ["esc", root.tide ? PebbleText.t("close") : PebbleText.t("Close")]]
 
               Row {
                 required property var modelData

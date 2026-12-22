@@ -1,3 +1,4 @@
+import "../i18n"
 import QtQuick
 
 // The body of a confirm dialog, drawn in place: 420 wide, 24
@@ -10,7 +11,7 @@ FocusScope {
   property string title: ""
   property string text: ""
   property string confirmText: "OK"
-  property string cancelText: "Cancel"
+  property string cancelText: PebbleText.t("Cancel")
   property bool destructive: false
   property string rememberText: ""      // a checkbox above the actions when set
   property alias remember: rememberBox.checked

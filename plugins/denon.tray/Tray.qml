@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Motion
 import Quickshell
 import Quickshell.Io
@@ -520,7 +521,7 @@ BarWidget {
       spacing: Style.space(8)
 
       Text {
-        text: "Tray icons"
+        text: PebbleText.t("Tray icons")
         color: root.foreground
         font.family: root.fontFamily
         font.pixelSize: Style.font.body
@@ -528,7 +529,7 @@ BarWidget {
       }
 
       Text {
-        text: "Pinned icons stay visible. Hidden icons never show."
+        text: PebbleText.t("Pinned icons stay visible. Hidden icons never show.")
         color: Qt.darker(root.foreground, 1.4)
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
@@ -538,7 +539,7 @@ BarWidget {
 
       Text {
         visible: root.allItems.length === 0
-        text: "No tray items reporting."
+        text: PebbleText.t("No tray items reporting.")
         color: Qt.darker(root.foreground, 1.5)
         font.family: root.fontFamily
         font.pixelSize: Style.font.bodySmall
@@ -562,7 +563,7 @@ BarWidget {
             if (tt) return tt
             var id = String(modelData.id || "")
             var slash = id.lastIndexOf("/")
-            return slash !== -1 ? id.substring(slash + 1) : (id || "Unknown")
+            return slash !== -1 ? id.substring(slash + 1) : (id || PebbleText.t("Unknown"))
           }
           readonly property bool isPinned: root.pinnedIds.indexOf(itemId) !== -1
           readonly property bool isHidden: root.hiddenIds.indexOf(itemId) !== -1
@@ -595,7 +596,7 @@ BarWidget {
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
             iconText: "\uf08d"
-            text: rowRoot.isPinned ? "Unpin" : "Pin"
+            text: rowRoot.isPinned ? PebbleText.t("Unpin") : PebbleText.t("Pin")
             foreground: root.foreground
             horizontalPadding: 8
             verticalPadding: 3
@@ -610,7 +611,7 @@ BarWidget {
             anchors.right: rowPinBtn.left
             anchors.rightMargin: Style.space(6)
             iconText: "\uf06e"
-            text: rowRoot.isHidden ? "Show" : "Hide"
+            text: rowRoot.isHidden ? PebbleText.t("Show") : PebbleText.t("Hide")
             foreground: root.foreground
             horizontalPadding: 8
             verticalPadding: 3
@@ -925,7 +926,7 @@ BarWidget {
           }
           Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.snipRecording ? "Recording" : "Capture"
+            text: root.snipRecording ? PebbleText.t("Recording") : PebbleText.t("Capture")
             color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.55)
             font.family: root.fontFamily
             font.pixelSize: Style.font.bodySmall
@@ -939,7 +940,7 @@ BarWidget {
         topPadding: Style.space(8)
         bottomPadding: Style.space(10)
         Repeater {
-          model: [["area", "Area", ["area"]], ["window", "Window", ["window"]], ["screen", "Screen", ["fullscreen"]], ["text", "Text", ["text"]]]
+          model: [["area", "Area", ["area"]], ["window", PebbleText.t("Window"), ["window"]], ["screen", PebbleText.t("Screen"), ["fullscreen"]], ["text", PebbleText.t("Text"), ["text"]]]
           delegate: Item {
             id: bigBtn
             required property var modelData
@@ -977,28 +978,28 @@ BarWidget {
         }
       }
 
-      SnipRow { icon: root.snipRecording ? "stop" : "record"; label: root.snipRecording ? "Stop recording" : "Record screen"; hint: "Alt+Print"; strong: true; args: root.snipRecording ? ["record", "stop"] : ["record"] }
-      SnipRow { visible: !root.snipRecording; icon: "gif"; label: "Record a GIF"; args: ["record", "--gif"] }
+      SnipRow { icon: root.snipRecording ? "stop" : "record"; label: root.snipRecording ? PebbleText.t("Stop recording") : PebbleText.t("Record screen"); hint: "Alt+Print"; strong: true; args: root.snipRecording ? ["record", "stop"] : ["record"] }
+      SnipRow { visible: !root.snipRecording; icon: "gif"; label: PebbleText.t("Record a GIF"); args: ["record", "--gif"] }
 
       SnipRule {}
-      SnipRow { icon: "spark"; label: "All-in-one"; args: ["all-in-one"] }
-      SnipRow { icon: "previous"; label: "Previous area"; args: ["previous"] }
-      SnipRow { icon: "timer"; label: "Self-timer"; hint: "3 s"; args: ["area", "--delay", "3"] }
-      SnipRow { icon: "scroll"; label: "Scrolling capture"; args: ["scroll"] }
+      SnipRow { icon: "spark"; label: PebbleText.t("All-in-one"); args: ["all-in-one"] }
+      SnipRow { icon: "previous"; label: PebbleText.t("Previous area"); args: ["previous"] }
+      SnipRow { icon: "timer"; label: PebbleText.t("Self-timer"); hint: "3 s"; args: ["area", "--delay", "3"] }
+      SnipRow { icon: "scroll"; label: PebbleText.t("Scrolling capture"); args: ["scroll"] }
 
       SnipRule {}
-      SnipRow { icon: "history"; label: "Capture history"; hint: "Super+Ctrl+Shift+S"; args: ["history"] }
-      SnipRow { icon: "restore"; label: "Restore last closed"; args: ["restore"] }
-      SnipRow { icon: "clipboard"; label: "Edit clipboard image"; args: ["edit", "--clipboard"] }
-      SnipRow { icon: "pin"; label: "Show or hide pins"; args: ["pins", "toggle"] }
-      SnipRow { icon: "clutter"; label: "Hide desktop clutter"; args: ["desktop", "toggle"] }
+      SnipRow { icon: "history"; label: PebbleText.t("Capture history"); hint: "Super+Ctrl+Shift+S"; args: ["history"] }
+      SnipRow { icon: "restore"; label: PebbleText.t("Restore last closed"); args: ["restore"] }
+      SnipRow { icon: "clipboard"; label: PebbleText.t("Edit clipboard image"); args: ["edit", "--clipboard"] }
+      SnipRow { icon: "pin"; label: PebbleText.t("Show or hide pins"); args: ["pins", "toggle"] }
+      SnipRow { icon: "clutter"; label: PebbleText.t("Hide desktop clutter"); args: ["desktop", "toggle"] }
 
       SnipRule {}
       Row {
         spacing: Style.space(18)
         leftPadding: Style.space(2)
         Repeater {
-          model: [["Settings", ["settings"]], ["About", ["settings", "about"]], ["Quit Snip", ["quit"]]]
+          model: [[PebbleText.t("Settings"), ["settings"]], [PebbleText.t("About"), ["settings", "about"]], [PebbleText.t("Quit Snip"), ["quit"]]]
           delegate: Text {
             id: footLink
             required property var modelData

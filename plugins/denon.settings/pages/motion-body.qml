@@ -1,3 +1,4 @@
+import "../../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -40,7 +41,7 @@ Column {
 
   readonly property var effective: Object.assign({}, values, draft)
   readonly property var presetOrder: ["spring", "glide", "snappy", "lively", "reduced"]
-  readonly property var presetHints: ({spring: "Default", glide: "No overshoot", snappy: "Quick arrival", lively: "Visible bounce", reduced: "Least motion"})
+  readonly property var presetHints: ({spring: PebbleText.t("Default"), glide: PebbleText.t("No overshoot"), snappy: PebbleText.t("Quick arrival"), lively: PebbleText.t("Visible bounce"), reduced: PebbleText.t("Least motion")})
   readonly property real distance: monitor && monitor.width ? monitor.width - 32 : 1500
   readonly property var stats: Spring.settle(effective.duration, effective.bounce, distance)
   readonly property var swipeInfo: Spring.swipeConflicts(conflicts, conflictsByFingers, values.fingers)
@@ -48,11 +49,11 @@ Column {
   readonly property bool axisLocked: values.swipes && (values.swipe_horizontal === "workspaces" || values.swipe_vertical === "workspaces")
   // The panel's swipe setups (SETUPS in control.py): both axes in one change.
   readonly property var setups: [
-    {id: "both", horizontal: "windows", vertical: "workspaces", title: "Windows and workspaces", detail: "Sideways for windows, up and down for workspaces",
+    {id: "both", horizontal: "windows", vertical: "workspaces", title: PebbleText.t("Windows and workspaces"), detail: PebbleText.t("Sideways for windows, up and down for workspaces"),
      path: "M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3M12 4v16M9 7l3-3 3 3M9 17l3 3 3-3"},
-    {id: "side", horizontal: "workspaces", vertical: "off", title: "Workspaces side to side", detail: "Up and down stay free for your own config",
+    {id: "side", horizontal: "workspaces", vertical: "off", title: PebbleText.t("Workspaces side to side"), detail: PebbleText.t("Up and down stay free for your own config"),
      path: "M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"},
-    {id: "vertical", horizontal: "off", vertical: "workspaces", title: "Workspaces up and down", detail: "Sideways stays free for your own config",
+    {id: "vertical", horizontal: "off", vertical: "workspaces", title: PebbleText.t("Workspaces up and down"), detail: PebbleText.t("Sideways stays free for your own config"),
      path: "M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"}
   ]
   readonly property string currentSetup: {
@@ -62,25 +63,25 @@ Column {
     return ""
   }
   readonly property bool customShown: customOpen || currentSetup === ""
-  readonly property string fingersWord: values.fingers === "4" ? "four" : "three"
+  readonly property string fingersWord: values.fingers === "4" ? PebbleText.t("four") : PebbleText.t("three")
 
   function fmt(key, v) {
     if (key === "duration") return Math.round(v) + " ms"
     return Math.round(v) + "%"
   }
   function slideWords(v) {
-    if (v <= 0) return "Crossfade only"
-    if (v >= 100) return "Full slide"
-    return v <= 40 ? "Short lift with fade" : "Long slide with fade"
+    if (v <= 0) return PebbleText.t("Crossfade only")
+    if (v >= 100) return PebbleText.t("Full slide")
+    return v <= 40 ? PebbleText.t("Short lift with fade") : PebbleText.t("Long slide with fade")
   }
   function swipeSummary() {
     var v = values, parts = []
-    if (!v.enabled) return "Paused while spring motion is off · settings are remembered"
-    if (!v.swipes) return "Let Tricky Tiles handle " + v.fingers + "-finger swipes"
-    if (v.swipe_horizontal === "windows") parts.push("left and right move through windows")
-    else if (v.swipe_horizontal === "workspaces") parts.push("left and right move through workspaces")
-    if (v.swipe_horizontal !== "workspaces" && v.swipe_vertical === "workspaces") parts.push("up and down through workspaces")
-    if (!parts.length) return "On, but no direction is picked"
+    if (!v.enabled) return PebbleText.t("Paused while spring motion is off · settings are remembered")
+    if (!v.swipes) return PebbleText.t("Let Tricky Tiles handle ") + v.fingers + PebbleText.t("-finger swipes")
+    if (v.swipe_horizontal === "windows") parts.push(PebbleText.t("left and right move through windows"))
+    else if (v.swipe_horizontal === "workspaces") parts.push(PebbleText.t("left and right move through workspaces"))
+    if (v.swipe_horizontal !== "workspaces" && v.swipe_vertical === "workspaces") parts.push(PebbleText.t("up and down through workspaces"))
+    if (!parts.length) return PebbleText.t("On, but no direction is picked")
     var s = parts.join(", ")
     return s.charAt(0).toUpperCase() + s.slice(1)
   }
@@ -112,9 +113,9 @@ Column {
       installed = r.installed !== false
       var first = !loaded
       loaded = true
-      message = r.ok ? "" : (r.error || "That did not apply.")
+      message = r.ok ? "" : (r.error || PebbleText.t("That did not apply."))
       if (first) preview.play()
-    } catch (e) { message = "Could not read the Tricky Tiles settings." }
+    } catch (e) { message = PebbleText.t("Could not read the Tricky Tiles settings.") }
   }
   // Commands run one at a time, in order; a newer change to the same key
   // replaces a queued one. `patch` is laid over replies until it has run.
@@ -213,9 +214,9 @@ Column {
     Settings.PageHeader {
       id: header
       width: parent.width - springRow.width - 16
-      title: "Motion"
-      subtitle: body.tab === 1 ? "Swipe setup: what " + body.fingersWord + " fingers on the trackpad do in each direction."
-        : "How windows and workspaces move. Springs start from rest and settle."
+      title: PebbleText.t("Motion")
+      subtitle: body.tab === 1 ? PebbleText.t("Swipe setup: what ") + body.fingersWord + PebbleText.t(" fingers on the trackpad do in each direction.")
+        : PebbleText.t("How windows and workspaces move. Springs start from rest and settle.")
     }
     Row {
       id: springRow
@@ -224,7 +225,7 @@ Column {
       spacing: 10
       Text {
         anchors.verticalCenter: parent.verticalCenter
-        text: "Spring motion"
+        text: PebbleText.t("Spring motion")
         color: Kit.SgTheme.textSoft
         font.family: Kit.SgTheme.font
         font.pixelSize: 13
@@ -250,7 +251,7 @@ Column {
       height: 34
       Kit.SgSegmented {
         id: tabs
-        model: ["Motion", "Swipes", "More"]
+        model: [PebbleText.t("Motion"), PebbleText.t("Swipes"), PebbleText.t("More")]
         segmentWidth: 74
         currentIndex: body.tab
         autoSelect: false
@@ -259,7 +260,7 @@ Column {
       Text {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        text: body.tab === 0 ? "Presets, drawn as their curves" : body.tab === 1 ? "Swipes you already define are left alone" : "Workspace direction"
+        text: body.tab === 0 ? PebbleText.t("Presets, drawn as their curves") : body.tab === 1 ? PebbleText.t("Swipes you already define are left alone") : PebbleText.t("Workspace direction")
         color: Kit.SgTheme.faint
         font.family: Kit.SgTheme.font
         font.pixelSize: 12
@@ -272,8 +273,8 @@ Column {
       visible: body.loaded && !body.installed
       width: parent.width
       Kit.SgGroupRow {
-        title: "Set up Tricky Tiles"
-        subtitle: "Open Tricky Tiles from your bar to finish setup, then reopen Motion."
+        title: PebbleText.t("Set up Tricky Tiles")
+        subtitle: PebbleText.t("Open Tricky Tiles from your bar to finish setup, then reopen Motion.")
       }
     }
 
@@ -291,15 +292,15 @@ Column {
           y: 14
           width: parent.width - 36 - 16
           spacing: 2
-          Text { text: "Animations are off"; color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
-          Text { text: "Springs wait until they are on again."; color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 13 }
+          Text { text: PebbleText.t("Animations are off"); color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
+          Text { text: PebbleText.t("Springs wait until they are on again."); color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 13 }
         }
         Kit.SgButton {
           anchors.right: parent.right
           anchors.rightMargin: 16
           anchors.verticalCenter: parent.verticalCenter
           small: true
-          text: "Turn animations on"
+          text: PebbleText.t("Turn animations on")
           enabled: !animProc.running
           onClicked: animProc.running = true
         }
@@ -329,8 +330,8 @@ Column {
     width: parent.width
     enabled: body.loaded && body.values.enabled
 
-    SliderRow { key: "duration"; title: "Duration"; from: 150; to: 500; step: 10 }
-    SliderRow { key: "bounce"; title: "Bounce"; from: 0; to: 40; step: 1 }
+    SliderRow { key: "duration"; title: PebbleText.t("Duration"); from: 150; to: 500; step: 10 }
+    SliderRow { key: "bounce"; title: PebbleText.t("Bounce"); from: 0; to: 40; step: 1 }
     Item {
       id: slideRow
       property bool divider: true
@@ -350,8 +351,8 @@ Column {
             id: slideTexts
             width: parent.width - 64
             spacing: 2
-            Text { text: "Workspace slide"; color: slideRow.enabled ? Kit.SgTheme.text : Kit.SgTheme.disabled; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
-            Text { text: "How far workspaces travel when you switch"; color: slideRow.enabled ? Kit.SgTheme.faint : Kit.SgTheme.disabled; font.family: Kit.SgTheme.font; font.pixelSize: 13 }
+            Text { text: PebbleText.t("Workspace slide"); color: slideRow.enabled ? Kit.SgTheme.text : Kit.SgTheme.disabled; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
+            Text { text: PebbleText.t("How far workspaces travel when you switch"); color: slideRow.enabled ? Kit.SgTheme.faint : Kit.SgTheme.disabled; font.family: Kit.SgTheme.font; font.pixelSize: 13 }
           }
           Text {
             anchors.right: parent.right
@@ -379,9 +380,9 @@ Column {
           Item {
             width: parent.width
             height: 16
-            Text { text: "Crossfade"; color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 12 }
+            Text { text: PebbleText.t("Crossfade"); color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 12 }
             Text { anchors.horizontalCenter: parent.horizontalCenter; text: body.slideWords(slideRow.shown); color: Kit.SgTheme.textSoft; font.family: Kit.SgTheme.font; font.pixelSize: 12 }
-            Text { anchors.right: parent.right; text: "Full slide"; color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 12 }
+            Text { anchors.right: parent.right; text: PebbleText.t("Full slide"); color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 12 }
           }
         }
       }
@@ -389,8 +390,8 @@ Column {
       Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Kit.SgTheme.groupDivider; visible: slideRow.divider }
     }
     Kit.SgGroupRow {
-      title: "Focus fade"
-      subtitle: "The arriving window fades up as it slides in"
+      title: PebbleText.t("Focus fade")
+      subtitle: PebbleText.t("The arriving window fades up as it slides in")
       Kit.SgSwitch {
         checked: body.values.focus_fade
         autoToggle: false
@@ -408,7 +409,7 @@ Column {
       width: parent.width
       height: 16
       Text {
-        text: body.comparing ? "Live preview · stock Omarchy" : "Live preview · sample windows"
+        text: body.comparing ? PebbleText.t("Live preview · stock Omarchy") : PebbleText.t("Live preview · sample windows")
         color: Kit.SgTheme.faint
         font.family: Kit.SgTheme.font
         font.pixelSize: 12
@@ -416,7 +417,7 @@ Column {
       }
       Text {
         anchors.right: parent.right
-        text: "Arrives " + body.stats.arrive + " ms · at rest " + body.stats.rest + " ms · " + (body.stats.overshoot > 0 ? "overshoot " + body.stats.overshoot + " px" : "no overshoot")
+        text: PebbleText.t("Arrives ") + body.stats.arrive + PebbleText.t(" ms · at rest ") + body.stats.rest + " ms · " + (body.stats.overshoot > 0 ? PebbleText.t("overshoot ") + body.stats.overshoot + " px" : PebbleText.t("no overshoot"))
         color: Kit.SgTheme.faint
         font.family: Kit.SgTheme.mono
         font.pixelSize: 11
@@ -431,7 +432,7 @@ Column {
         spacing: 12
         Rectangle {
           id: stage
-          width: parent.width - 176 - 12
+          width: parent.width - compareControls.width - parent.spacing
           height: 112
           radius: Kit.SgTheme.radius
           clip: true
@@ -453,7 +454,7 @@ Column {
             x: 10
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 7
-            text: body.comparing ? "STOCK OMARCHY" : preview.caption
+            text: body.comparing ? PebbleText.t("STOCK OMARCHY") : preview.caption
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.mono
             font.pixelSize: 10
@@ -465,7 +466,7 @@ Column {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 7
             visible: !preview.running
-            text: "Replay"
+            text: PebbleText.t("Replay")
             color: stageMouse.containsMouse ? Kit.SgTheme.text : Kit.SgTheme.faint
             font.family: Kit.SgTheme.font
             font.pixelSize: 11
@@ -479,13 +480,14 @@ Column {
           }
         }
         Column {
-          width: 176
+          id: compareControls
+          width: Math.max(176, compareButton.implicitWidth)
           anchors.verticalCenter: parent.verticalCenter
           spacing: 8
           Kit.SgButton {
             id: compareButton
             width: parent.width
-            text: "Hold to compare"
+            text: PebbleText.t("Hold to compare")
             armed: body.comparing
             // Holding shows stock Omarchy; letting go plays yours again.
             MouseArea {
@@ -499,7 +501,8 @@ Column {
           Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: "Holding shows stock motion"
+            wrapMode: Text.Wrap
+            text: PebbleText.t("Holding shows stock motion")
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.font
             font.pixelSize: 12
@@ -515,11 +518,11 @@ Column {
     width: parent.width
     enabled: body.loaded && body.installed
     Kit.SgGroupRow {
-      title: "Power saver"
-      subtitle: body.overrideName ? "Using " + (body.presets[body.overrideName] ? body.presets[body.overrideName].label : body.overrideName) + " now: the power-saver profile is on"
-        : "Motion to switch to while the power-saver profile is on"
+      title: PebbleText.t("Power saver")
+      subtitle: body.overrideName ? PebbleText.t("Using ") + (body.presets[body.overrideName] ? PebbleText.t(body.presets[body.overrideName].label) : body.overrideName) + PebbleText.t(" now: the power-saver profile is on")
+        : PebbleText.t("Motion to switch to while the power-saver profile is on")
       Kit.SgSegmented {
-        model: ["No change", "Snappy", "Reduced"]
+        model: [PebbleText.t("No change"), PebbleText.t("Snappy"), PebbleText.t("Reduced")]
         segmentWidth: 88
         currentIndex: ["off", "snappy", "reduced"].indexOf(body.values.power_saver)
         autoSelect: false
@@ -536,7 +539,7 @@ Column {
     enabled: body.loaded && body.installed
 
     Kit.SgGroupRow {
-      title: "Trackpad swipes"
+      title: PebbleText.t("Trackpad swipes")
       subtitle: body.swipeSummary()
       Kit.SgSwitch {
         checked: body.values.swipes
@@ -546,11 +549,11 @@ Column {
     }
     Kit.SgGroupRow {
       enabled: body.values.swipes
-      title: "Feel"
-      subtitle: body.values.tracking === "step" ? "A flick jumps exactly one window or workspace" : "Drag it; it springs into place when you let go"
+      title: PebbleText.t("Feel")
+      subtitle: body.values.tracking === "step" ? PebbleText.t("A flick jumps exactly one window or workspace") : PebbleText.t("Drag it; it springs into place when you let go")
       Kit.SgSegmented {
         enabled: body.values.swipes
-        model: ["Follow fingers", "One per swipe"]
+        model: [PebbleText.t("Follow fingers"), PebbleText.t("One per swipe")]
         segmentWidth: 118
         currentIndex: body.values.tracking === "step" ? 1 : 0
         autoSelect: false
@@ -561,9 +564,9 @@ Column {
       id: wrapRow
       readonly property bool applies: body.values.swipes && body.values.tracking === "step" && body.values.swipe_horizontal === "windows"
       enabled: applies
-      title: "Wrap around"
-      subtitle: applies || !body.values.swipes ? "Past the last window, the first one comes round again"
-        : "Only with One per swipe and windows on left and right"
+      title: PebbleText.t("Wrap around")
+      subtitle: applies || !body.values.swipes ? PebbleText.t("Past the last window, the first one comes round again")
+        : PebbleText.t("Only with One per swipe and windows on left and right")
       Kit.SgSwitch {
         enabled: wrapRow.applies
         checked: body.values.wrap
@@ -573,7 +576,7 @@ Column {
     }
     Kit.SgGroupRow {
       enabled: body.values.swipes || body.hasConflicts
-      title: "Fingers"
+      title: PebbleText.t("Fingers")
       Kit.SgSegmented {
         enabled: body.values.swipes || body.hasConflicts
         model: ["3", "4"]
@@ -585,11 +588,11 @@ Column {
     }
     SliderRow {
       enabled: body.values.swipes && body.values.tracking === "follow"
-      key: "sensitivity"; title: "Finger travel"; from: 50; to: 200; step: 10
+      key: "sensitivity"; title: PebbleText.t("Finger travel"); from: 50; to: 200; step: 10
     }
     Kit.SgGroupRow {
-      title: "Everything mode"
-      subtitle: "Opening, closing, menus and fades share the same duration"
+      title: PebbleText.t("Everything mode")
+      subtitle: PebbleText.t("Opening, closing, menus and fades share the same duration")
       Kit.SgSwitch {
         checked: body.values.scope === "everything"
         autoToggle: false
@@ -620,8 +623,8 @@ Column {
       }
       SetupCard {
         width: (parent.width - 24) / 4
-        title: "Customise each direction"
-        detail: "Pick what every swipe does, below"
+        title: PebbleText.t("Customise each direction")
+        detail: PebbleText.t("Pick what every swipe does, below")
         glyph: "M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"
         checked: body.customShown
         onClicked: body.customOpen = !body.customOpen || body.currentSetup === ""
@@ -632,19 +635,19 @@ Column {
       width: parent.width
       DirectionRow {
         glyph: "M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"
-        title: "Swipe left or right"
-        note: body.skippedOn("h").length ? "Left to your config" : ""
-        choices: [{text: "Windows", hint: "Move through windows"}, {text: "Workspaces", hint: "Next or previous workspace"}, {text: "Off", hint: "Leave it to your config"}]
+        title: PebbleText.t("Swipe left or right")
+        note: body.skippedOn("h").length ? PebbleText.t("Left to your config") : ""
+        choices: [{text: PebbleText.t("Windows"), hint: PebbleText.t("Move through windows")}, {text: PebbleText.t("Workspaces"), hint: PebbleText.t("Next or previous workspace")}, {text: PebbleText.t("Off"), hint: PebbleText.t("Leave it to your config")}]
         values: ["windows", "workspaces", "off"]
         current: body.values.swipe_horizontal
         onPicked: (v) => body.commit("swipe_horizontal", v)
       }
       DirectionRow {
         glyph: "M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"
-        title: "Swipe up or down"
+        title: PebbleText.t("Swipe up or down")
         enabled: body.values.swipe_horizontal !== "workspaces"
-        note: !enabled ? "Off while left and right switch workspaces" : body.skippedOn("v").length ? "Left to your config" : ""
-        choices: [{text: "Workspaces", hint: "Next or previous workspace"}, {text: "Off", hint: "Leave it to your config"}]
+        note: !enabled ? PebbleText.t("Off while left and right switch workspaces") : body.skippedOn("v").length ? PebbleText.t("Left to your config") : ""
+        choices: [{text: PebbleText.t("Workspaces"), hint: PebbleText.t("Next or previous workspace")}, {text: PebbleText.t("Off"), hint: PebbleText.t("Leave it to your config")}]
         values: ["workspaces", "off"]
         current: enabled ? body.values.swipe_vertical : "off"
         onPicked: (v) => body.commit("swipe_vertical", v)
@@ -658,7 +661,7 @@ Column {
     width: parent.width
     spacing: 10
     Text {
-      text: "Your config already has " + body.values.fingers + "-finger swipes · these stay yours"
+      text: PebbleText.t("Your config already has ") + body.values.fingers + PebbleText.t("-finger swipes · these stay yours")
       color: Kit.SgTheme.faint
       font.family: Kit.SgTheme.font
       font.pixelSize: 12
@@ -700,14 +703,14 @@ Column {
       }
       Kit.SgGroupRow {
         visible: body.swipeInfo.otherFree
-        title: body.swipeInfo.other + "-finger swipes are free"
-        subtitle: "Move this setup to " + (body.swipeInfo.other === "4" ? "four" : "three") + " fingers and keep every line above working"
-        Kit.SgButton { small: true; text: "Use " + body.swipeInfo.other + " fingers"; onClicked: body.commit("fingers", body.swipeInfo.other) }
+        title: body.swipeInfo.other + PebbleText.t("-finger swipes are free")
+        subtitle: PebbleText.t("Move this setup to ") + (body.swipeInfo.other === "4" ? PebbleText.t("four") : PebbleText.t("three")) + PebbleText.t(" fingers and keep every line above working")
+        Kit.SgButton { small: true; text: PebbleText.t("Use ") + body.swipeInfo.other + PebbleText.t(" fingers"); onClicked: body.commit("fingers", body.swipeInfo.other) }
       }
       Kit.SgGroupRow {
         visible: !body.swipeInfo.otherFree
-        title: body.values.swipes && body.skipped.length > 0 ? "Left to your config: " + Spring.listText(body.skipped) : "Tricky Tiles handles the rest"
-        subtitle: "Comment those lines out to hand them over"
+        title: body.values.swipes && body.skipped.length > 0 ? PebbleText.t("Left to your config: ") + Spring.listText(body.skipped) : PebbleText.t("Tricky Tiles handles the rest")
+        subtitle: PebbleText.t("Comment those lines out to hand them over")
       }
     }
 
@@ -719,11 +722,11 @@ Column {
     width: parent.width
     enabled: body.loaded && body.installed
     Kit.SgGroupRow {
-      title: "Workspaces travel"
-      subtitle: body.axisLocked ? "Set by your workspace swipes: workspaces slide the way you swipe" : "The way the workspace slide moves"
+      title: PebbleText.t("Workspaces travel")
+      subtitle: body.axisLocked ? PebbleText.t("Set by your workspace swipes: workspaces slide the way you swipe") : PebbleText.t("The way the workspace slide moves")
       Kit.SgSegmented {
         enabled: !body.axisLocked
-        model: ["Up and down", "Side to side"]
+        model: [PebbleText.t("Up and down"), PebbleText.t("Side to side")]
         segmentWidth: 104
         currentIndex: body.values.workspace_axis === "horizontal" ? 1 : 0
         autoSelect: false
@@ -775,7 +778,7 @@ Column {
       y: 52
       width: parent.width - 24
       spacing: 1
-      Text { width: parent.width; elide: Text.ElideRight; text: card.spec.label; color: card.chosen ? Kit.SgTheme.text : Kit.SgTheme.textSoft; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
+      Text { width: parent.width; elide: Text.ElideRight; text: PebbleText.t(card.spec.label); color: card.chosen ? Kit.SgTheme.text : Kit.SgTheme.textSoft; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
       Text { width: parent.width; elide: Text.ElideRight; text: body.presetHints[card.presetId] || ""; color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 12 }
     }
     MouseArea {
@@ -982,7 +985,7 @@ Column {
     property bool stock: false
     property bool vertical: true
     readonly property bool running: frames.running || script.running
-    property string caption: "LIVE · YOUR SETTINGS"
+    property string caption: PebbleText.t("LIVE · YOUR SETTINGS")
     signal played()
     property real camX: 0
     property real camV: 0
@@ -1001,14 +1004,14 @@ Column {
     readonly property real startX: (width - winW) / 2
     readonly property var steps: [{x: 1}, {x: 2}, {ws: 1}, {ws: 0}, {x: 1}, {x: 0}]
 
-    function play() { stop(); step = 0; caption = "LIVE · YOUR SETTINGS"; script.interval = 220; script.start() }
+    function play() { stop(); step = 0; caption = PebbleText.t("LIVE · YOUR SETTINGS"); script.interval = 220; script.start() }
     function stop() { script.stop(); frames.stop(); camX = 0; camV = 0; targetX = 0; ws = 0; wsV = 0; targetWs = 0; focusIndex = 0 }
     function next() {
-      if (step >= steps.length) { caption = "LIVE · YOUR SETTINGS"; played(); return }
+      if (step >= steps.length) { caption = PebbleText.t("LIVE · YOUR SETTINGS"); played(); return }
       var s = steps[step++]
-      if (s.x !== undefined) { targetX = s.x; focusIndex = s.x; caption = "WINDOW " + (s.x + 1) + " OF 3" }
+      if (s.x !== undefined) { targetX = s.x; focusIndex = s.x; caption = PebbleText.t("WINDOW ") + (s.x + 1) + PebbleText.t(" OF 3") }
       else {
-        targetWs = s.ws; caption = s.ws ? "NEXT WORKSPACE" : "BACK"
+        targetWs = s.ws; caption = s.ws ? PebbleText.t("NEXT WORKSPACE") : PebbleText.t("BACK")
         if (stock) { ws = s.ws; wsV = 0 }
       }
       stockT = 0; stockFromX = camX

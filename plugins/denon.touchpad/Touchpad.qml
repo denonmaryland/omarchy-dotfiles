@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Motion
 import QtQuick
 import Quickshell
@@ -20,7 +21,7 @@ Panel {
   property bool available: false
   property bool loaded: false
   property var pending: ({})
-  property string message: "Loading touchpad settings…"
+  property string message: PebbleText.t("Loading touchpad settings…")
   property int selectedRow: 0
   property string actionOutput: ""
   readonly property var keys: ["pointer", "scroll", "t3_scroll", "tap_to_click", "disable_while_typing", "tap_and_drag"]
@@ -35,8 +36,8 @@ Panel {
       loaded = true
       if (state.values) values = Object.assign({}, state.values, pending)
       message = state.ok === false || (state.errors && state.errors.length)
-        ? state.errors.join("\n") : (fromWrite ? "Saved · takes effect immediately" : "Changes are saved automatically")
-    } catch (error) { message = "Could not read touchpad settings." }
+        ? state.errors.join("\n") : (fromWrite ? PebbleText.t("Saved · takes effect immediately") : PebbleText.t("Changes are saved automatically"))
+    } catch (error) { message = PebbleText.t("Could not read touchpad settings.") }
   }
   function preview(key, value) {
     const next = Object.assign({}, values)
@@ -49,7 +50,7 @@ Panel {
     const next = Object.assign({}, pending)
     next[key] = value
     pending = next
-    message = "Saving…"
+    message = PebbleText.t("Saving…")
     drain()
   }
   function drain() {
@@ -107,7 +108,7 @@ Panel {
     id: writeProc
     stdout: StdioCollector { onStreamFinished: { root.actionOutput = text; root.receive(text, true) } }
     onExited: function(code, status) {
-      if (code !== 0 && !root.actionOutput) root.message = "Could not save settings. Reopen this panel to retry."
+      if (code !== 0 && !root.actionOutput) root.message = PebbleText.t("Could not save settings. Reopen this panel to retry.")
       Qt.callLater(root.drain)
     }
   }
@@ -117,7 +118,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: "󰟸"
-    tooltipText: "Touchpad · pointer, scrolling & taps"
+    tooltipText: PebbleText.t("Touchpad · pointer, scrolling & taps")
     onPressed: if (!Motion.PanelMotion.commitHover(root)) root.toggle()
   }
   Motion.PopupPanel {
@@ -153,22 +154,22 @@ Panel {
         }
         Text {
           width: parent.width
-          text: root.available ? "ASUS built-in touchpad" : "Touchpad unavailable"
+          text: root.available ? PebbleText.t("ASUS built-in touchpad") : PebbleText.t("Touchpad unavailable")
           color: root.panelForeground
           opacity: 0.7
           font.family: root.panelFont
           font.pixelSize: Style.font.caption
         }
-        SpeedControl { label: "Pointer speed"; keyName: "pointer"; rowIndex: 0; minimum: -1; maximum: 1 }
-        SpeedControl { label: "Scroll speed"; keyName: "scroll"; rowIndex: 1; minimum: 0.1; maximum: 1.5 }
-        SpeedControl { label: "T3 Code scroll speed"; keyName: "t3_scroll"; rowIndex: 2; minimum: 0.1; maximum: 1.5 }
+        SpeedControl { label: PebbleText.t("Pointer speed"); keyName: "pointer"; rowIndex: 0; minimum: -1; maximum: 1 }
+        SpeedControl { label: PebbleText.t("Scroll speed"); keyName: "scroll"; rowIndex: 1; minimum: 0.1; maximum: 1.5 }
+        SpeedControl { label: PebbleText.t("T3 Code scroll speed"); keyName: "t3_scroll"; rowIndex: 2; minimum: 0.1; maximum: 1.5 }
         Motion.GlassSeparator { foreground: root.panelForeground }
-        TapControl { label: "Tap to click"; keyName: "tap_to_click"; rowIndex: 3 }
-        TapControl { label: "Allow touchpad while typing"; keyName: "disable_while_typing"; rowIndex: 4; inverted: true }
-        TapControl { label: "Double-tap and hold to drag"; keyName: "tap_and_drag"; rowIndex: 5 }
+        TapControl { label: PebbleText.t("Tap to click"); keyName: "tap_to_click"; rowIndex: 3 }
+        TapControl { label: PebbleText.t("Allow touchpad while typing"); keyName: "disable_while_typing"; rowIndex: 4; inverted: true }
+        TapControl { label: PebbleText.t("Double-tap and hold to drag"); keyName: "tap_and_drag"; rowIndex: 5 }
         Text {
           width: parent.width
-          text: "Allowing taps while typing may help missed taps after keystrokes, but also permits accidental touches. This touchpad has no adjustable tap-pressure threshold."
+          text: PebbleText.t("Allowing taps while typing may help missed taps after keystrokes, but also permits accidental touches. This touchpad has no adjustable tap-pressure threshold.")
           wrapMode: Text.WordWrap
           color: root.panelForeground
           opacity: 0.7
@@ -176,7 +177,7 @@ Panel {
           font.pixelSize: Style.font.caption
         }
         Button {
-          text: "Reset speeds"
+          text: PebbleText.t("Reset speeds")
           foreground: root.panelForeground
           fontFamily: root.panelFont
           bordered: true

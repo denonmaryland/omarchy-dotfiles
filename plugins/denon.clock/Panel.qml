@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import "../denon.bar/panels" as Kit
@@ -62,10 +63,7 @@ Panel {
   // convention. Clicking the grid's "W" heading writes the choice back to
   // shell.json.
   readonly property int weekStart: Model.normalizedWeekStart(setting("weekStartDay", null), Qt.locale().firstDayOfWeek)
-  // The interface is English throughout, so day names are not taken from the
-  // system locale. Where the week starts still is: that is a regional
-  // convention rather than a translation, and it stays overridable above.
-  readonly property var labelLocale: Qt.locale("en_US")
+  readonly property var labelLocale: PebbleText.locale
   readonly property string nextWeekStartLabel: labelLocale.dayName(Model.toggledWeekStart(weekStart), Locale.LongFormat)
   readonly property var weekdays: Model.weekdayOrder(weekStart)
   readonly property var weeks: Model.monthGrid(viewYear, viewMonth, weekStart, todayKey)
@@ -270,7 +268,7 @@ Panel {
               x: Style.space(4)
               spacing: Style.space(1)
               Text {
-                text: Qt.formatDate(root.today, "dddd")
+                text: root.today.toLocaleDateString(PebbleText.locale, "dddd")
                 textFormat: Text.PlainText
                 color: Commons.Color.accent
                 font.family: root.contentFontFamily
@@ -281,7 +279,7 @@ Panel {
                 spacing: Style.space(7)
                 Text {
                   id: heroDate
-                  text: Qt.formatDate(root.today, "MMMM d")
+                  text: root.today.toLocaleDateString(PebbleText.locale, PebbleText.t("MMMM d"))
                   textFormat: Text.PlainText
                   color: heroMouse.containsMouse ? Commons.Color.accent : root.contentForeground
                   font.family: root.contentFontFamily
@@ -305,7 +303,7 @@ Panel {
               anchors.bottom: parent.bottom
               anchors.bottomMargin: Style.space(2)
               visible: parent.width > hero.width + implicitWidth + Style.space(20)
-              text: Qt.formatTime(clock.enabled ? clock.date : root.today, "h:mm AP")
+              text: Qt.formatTime(clock.enabled ? clock.date : root.today, PebbleText.t("h:mm AP"))
               textFormat: Text.PlainText
               color: Util.alpha(root.contentForeground, 0.7)
               font.family: root.contentFontFamily
@@ -320,7 +318,7 @@ Panel {
               onClicked: root.goToToday()
               PanelToolTip {
                 visible: heroMouse.containsMouse
-                text: "Back to today"
+                text: PebbleText.t("Back to today")
                 fontFamily: root.contentFontFamily
               }
             }
@@ -329,8 +327,8 @@ Panel {
           Kit.SgCardHeader {
             visible: root.solid
             width: parent.width
-            title: "Clock"
-            meta: "Week " + Model.isoWeek(root.today.getFullYear(), root.today.getMonth(), root.today.getDate())
+            title: PebbleText.t("Clock")
+            meta: PebbleText.t("Week ") + Model.isoWeek(root.today.getFullYear(), root.today.getMonth(), root.today.getDate())
           }
 
           Kit.SgBigValue {
@@ -338,11 +336,11 @@ Panel {
             width: parent.width
             readonly property date now: clock.enabled ? clock.date : root.today
             // One format string, so "h" stays 12-hour next to "AP".
-            readonly property var parts: Qt.formatTime(now, "h:mm AP").split(" ")
+            readonly property var parts: Qt.formatTime(now, PebbleText.t("h:mm AP")).split(" ")
             value: parts[0]
             suffix: parts.length > 1 ? parts[1] : ""
             suffixStrong: true
-            caption: Qt.formatDate(root.today, "dddd, MMMM d")
+            caption: root.today.toLocaleDateString(PebbleText.locale, PebbleText.t("dddd, MMMM d"))
           }
 
           Kit.SgSeparator { visible: root.solid; width: parent.width }
@@ -353,7 +351,7 @@ Panel {
             Text {
               x: root.solid ? 8 : Style.space(4)
               anchors.verticalCenter: parent.verticalCenter
-              text: Qt.formatDate(root.viewDate, "MMMM yyyy")
+              text: root.viewDate.toLocaleDateString(PebbleText.locale, "MMMM yyyy")
               textFormat: Text.PlainText
               color: root.solid ? Kit.SgTheme.text : Util.alpha(root.contentForeground, root.viewingCurrentMonth ? 0.6 : 1)
               font.family: root.solid ? Kit.SgTheme.font : root.contentFontFamily
@@ -395,7 +393,7 @@ Panel {
                     height: weekdayRow.height
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
-                    text: "W"
+                    text: PebbleText.t("W")
                     color: weekStartMouse.containsMouse ? Commons.Color.accent : Util.alpha(root.contentForeground, 0.36)
                     font.family: root.contentFontFamily
                     font.pixelSize: Style.font.caption
@@ -428,7 +426,7 @@ Panel {
                   onClicked: root.toggleWeekStart()
                   Kit.SgTooltip {
                     visible: weekStartMouse.containsMouse
-                    text: "Start weeks on " + root.nextWeekStartLabel
+                    text: PebbleText.t("Start weeks on ") + root.nextWeekStartLabel
                   }
                 }
               }
@@ -506,7 +504,7 @@ Panel {
               id: yearLabel
               anchors.left: parent.left
               anchors.verticalCenter: parent.verticalCenter
-              text: "Year"
+              text: PebbleText.t("Year")
               color: Util.alpha(root.contentForeground, 0.55)
               font.family: root.contentFontFamily
               font.pixelSize: Style.font.bodySmall
@@ -547,7 +545,7 @@ Panel {
               visible: root.solid
               x: 8
               height: 22
-              text: "Next reminder"
+              text: PebbleText.t("Next reminder")
               textFormat: Text.PlainText
               color: Kit.SgTheme.faint
               font.family: Kit.SgTheme.font
@@ -580,7 +578,7 @@ Panel {
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
                   width: parent.width - 26 - (reminderTime.visible ? reminderTime.width + 10 : 0)
-                  text: root.nextReminder ? String(root.nextReminder.label || "Reminder") : "Set a reminder"
+                  text: root.nextReminder ? String(root.nextReminder.label || PebbleText.t("Reminder")) : PebbleText.t("Set a reminder")
                   textFormat: Text.PlainText
                   elide: Text.ElideRight
                   color: root.nextReminder ? Kit.SgTheme.text : Kit.SgTheme.textSoft
@@ -593,7 +591,7 @@ Panel {
                   visible: !!root.nextReminder
                   anchors.verticalCenter: parent.verticalCenter
                   readonly property date due: root.nextReminder ? new Date(Number(root.nextReminder.at) * 1000) : root.today
-                  text: root.nextReminder ? Qt.formatDateTime(due, Model.keyForDate(due) === root.todayKey ? "h:mm AP" : "MMM d  h:mm AP") : ""
+                  text: root.nextReminder ? due.toLocaleString(PebbleText.locale, Model.keyForDate(due) === root.todayKey ? PebbleText.t("h:mm AP") : PebbleText.t("MMM d  h:mm AP")) : ""
                   textFormat: Text.PlainText
                   color: Kit.SgTheme.muted
                   font.family: Kit.SgTheme.mono

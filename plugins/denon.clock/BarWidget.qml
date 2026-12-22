@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -54,7 +55,12 @@ BarWidget {
   }
 
   function formatted(date) {
-    return Qt.formatDateTime(date, activeFormat.replace(/ww/g, Model.isoWeekLiteral(date.getFullYear(), date.getMonth(), date.getDate())))
+    var fmt = activeFormat
+    if (!PebbleText.italian) return Qt.formatDateTime(date, fmt.replace(/ww/g, Model.isoWeekLiteral(date.getFullYear(), date.getMonth(), date.getDate())))
+    if (fmt === "h\nmm\nAP") fmt = "HH\n—\nmm"
+    if (fmt === "ddd, MMM d  ·  h:mm AP") fmt = "ddd d MMM  ·  HH:mm"
+    fmt = fmt.replace(/'W'/g, "'S'")
+    return date.toLocaleString(PebbleText.locale, fmt.replace(/ww/g, Model.isoWeekLiteral(date.getFullYear(), date.getMonth(), date.getDate())))
   }
 
   // ---- Calendar popup. Shape contract for shell.summon/hide/toggle

@@ -5,6 +5,7 @@
 // order: 40
 // subtitle: Adjust transparency, depth, corners and spacing.
 // keywords: opacity, transparent, blur, backdrop, glass, material, depth, recess, recessed, raised, pebble, shadow, shape, corners, radius, rounding, roundness, gaps, ratio, aspect
+import "../../denon.bar/i18n"
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -100,12 +101,12 @@ Column {
   readonly property var tuned: prof(depthStyle, tuning)
   readonly property var shown: prof(depthStyle, themeProfile)
   readonly property var depthLooks: [
-    { id: "subtle", label: "Subtle", style: "recessed" },
-    { id: "carved", label: "Carved", style: "recessed" },
-    { id: "deep", label: "Deep", style: "recessed" },
-    { id: "soft", label: "Soft", style: "raised" },
+    { id: "subtle", label: PebbleText.t("Subtle"), style: "recessed" },
+    { id: "carved", label: PebbleText.t("Carved"), style: "recessed" },
+    { id: "deep", label: PebbleText.t("Deep"), style: "recessed" },
+    { id: "soft", label: PebbleText.t("Soft"), style: "raised" },
     { id: "pebble", label: "Pebble", style: "raised" },
-    { id: "lifted", label: "Lifted", style: "raised" }
+    { id: "lifted", label: PebbleText.t("Lifted"), style: "raised" }
   ]
   function recessRun(args, side, style, key) {
     enqueue("recess", ["/usr/bin/python3", recessHelper].concat(args).concat(["--profile", side, "--style", style]), key || "")
@@ -247,13 +248,13 @@ Column {
       if (r.presets) glassPresets = r.presets
       glassPreset = r.preset || (r.values ? r.values.preset || "" : "")
       glassLoaded = true
-      if (r.ok === false) error = r.error || "Glass did not apply"
+      if (r.ok === false) error = r.error || PebbleText.t("Glass did not apply")
     } else if (kind === "recess" && r) {
       if (r.looks) looks = r.looks
       if (r.values) recess = r.values
       if (r.theme) themeProfile = r.theme
       recessLoaded = true
-      if (r.ok === false) error = r.error || "Depth did not apply"
+      if (r.ok === false) error = r.error || PebbleText.t("Depth did not apply")
     } else if (kind === "shape" || kind === "shape-apply") {
       if (r && r.presets) shapePresets = r.presets
       if (r && r.values && (kind === "shape-apply" || !Kit.DesktopShape.draft)) Kit.DesktopShape.committed = r.values
@@ -263,7 +264,7 @@ Column {
       noGaps = lines.indexOf("window-no-gaps") >= 0
       squareRatio = lines.indexOf("single-window-aspect-ratio") >= 0
     }
-    if (code !== 0) error = "Could not apply the selected window setting."
+    if (code !== 0) error = PebbleText.t("Could not apply the selected window setting.")
   }
   Process {
     id: runner
@@ -328,7 +329,7 @@ Column {
   Text {
     visible: wpage.error !== "" || wpage.busy
     width: parent.width
-    text: wpage.error !== "" ? wpage.error : "Applying…"
+    text: wpage.error !== "" ? wpage.error : PebbleText.t("Applying…")
     textFormat: Text.PlainText
     wrapMode: Text.Wrap
     color: wpage.error !== "" ? Kit.SgTheme.danger : Kit.SgTheme.faint
@@ -411,14 +412,14 @@ Column {
       spacing: 28
 
       Settings.PageHeader {
-        title: "Windows"
-        subtitle: "Adjust transparency, depth, corners and spacing."
+        title: PebbleText.t("Windows")
+        subtitle: PebbleText.t("Adjust transparency, depth, corners and spacing.")
       }
 
       Column {
         width: parent.width
         spacing: 10
-        Label { text: "Presets" }
+        Label { text: PebbleText.t("Presets") }
         Item {
           width: parent.width
           height: 34
@@ -431,7 +432,7 @@ Column {
               Kit.SgButton {
                 required property var modelData
                 readonly property bool chosen: wpage.glassOn && modelData.id === wpage.glassPreset && !wpage.glassModified
-                text: modelData.name
+                text: PebbleText.preset(modelData)
                 icon: chosen ? "check" : ""
                 armed: chosen
                 onClicked: { if (!wpage.glassOn) wpage.glassSet("enabled", true); wpage.glassRun(["preset", modelData.id]) }
@@ -443,13 +444,13 @@ Column {
             spacing: 8
             Kit.SgButton {
               kind: "ghost"
-              text: "Reset"
-              tooltip: "Restore the Balanced look"
+              text: PebbleText.t("Reset")
+              tooltip: PebbleText.t("Restore the Balanced look")
               onClicked: wpage.glassRun(["reset"])
             }
             Kit.SgButton {
               kind: "primary"
-              text: "Save as preset"
+              text: PebbleText.t("Save as preset")
               onClicked: { wpage.host.open("windows/material"); wpage.naming = true }
             }
           }
@@ -459,10 +460,10 @@ Column {
       Kit.SgGroup {
         width: parent.width
         Kit.SgGroupRow {
-          title: "Window opacity"
-          subtitle: "Choose how much of the desktop shows through"
+          title: PebbleText.t("Window opacity")
+          subtitle: PebbleText.t("Choose how much of the desktop shows through")
           Kit.SgSegmented {
-            model: ["Opaque", "Transparent", "Glassy"]
+            model: [PebbleText.t("Opaque"), PebbleText.t("Transparent"), PebbleText.t("Glassy")]
             autoSelect: false
             currentIndex: wpage.opacityKind
             enabled: wpage.glassLoaded
@@ -470,8 +471,8 @@ Column {
           }
         }
         Kit.SgGroupRow {
-          title: "Blur strength"
-          subtitle: "Used by Transparent and Glassy"
+          title: PebbleText.t("Blur strength")
+          subtitle: PebbleText.t("Used by Transparent and Glassy")
           enabled: wpage.glassOn
           WSlider {
             enabled: wpage.glassOn && wpage.glassLoaded
@@ -482,8 +483,8 @@ Column {
           }
         }
         Kit.SgGroupRow {
-          title: "Unfocused windows"
-          subtitle: "How far windows fade when you look away"
+          title: PebbleText.t("Unfocused windows")
+          subtitle: PebbleText.t("How far windows fade when you look away")
           enabled: wpage.glassOn
           WSlider {
             enabled: wpage.glassOn && wpage.glassLoaded
@@ -496,8 +497,8 @@ Column {
         Kit.SgGroupRow {
           id: shadowRow
           readonly property bool usable: wpage.depthOn && wpage.shown.look !== "custom" && wpage.recessLoaded
-          title: "Shadow strength"
-          subtitle: !wpage.depthOn ? "Flat windows have none" : wpage.shown.look === "custom" ? "Custom depth · pick a style in Depth" : (wpage.themeProfile === "light" ? "For light themes" : "For dark themes")
+          title: PebbleText.t("Shadow strength")
+          subtitle: !wpage.depthOn ? PebbleText.t("Flat windows have none") : wpage.shown.look === "custom" ? PebbleText.t("Custom depth · pick a style in Depth") : (wpage.themeProfile === "light" ? PebbleText.t("For light themes") : PebbleText.t("For dark themes"))
           enabled: usable
           WSlider {
             enabled: shadowRow.usable
@@ -508,10 +509,10 @@ Column {
           }
         }
         Kit.SgGroupRow {
-          title: "Depth"
-          subtitle: "Windows sit in the page, on it, or above it"
+          title: PebbleText.t("Depth")
+          subtitle: PebbleText.t("Windows sit in the page, on it, or above it")
           Kit.SgSegmented {
-            model: ["Recessed", "Flat", "Raised"]
+            model: [PebbleText.t("Recessed"), PebbleText.t("Flat"), PebbleText.t("Raised")]
             autoSelect: false
             enabled: wpage.recessLoaded
             currentIndex: !wpage.recessLoaded ? -1 : !wpage.depthOn ? 1 : wpage.depthStyle === "raised" ? 2 : 0
@@ -533,8 +534,8 @@ Column {
             x: 144
             anchors.verticalCenter: parent.verticalCenter
             spacing: 2
-            Text { text: "Corner radius"; color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
-            Text { text: "Windows and view cards"; color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 13 }
+            Text { text: PebbleText.t("Corner radius"); color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
+            Text { text: PebbleText.t("Windows and view cards"); color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 13 }
           }
           WSlider {
             id: cornerSlider
@@ -551,8 +552,8 @@ Column {
           Rectangle { visible: parent.divider; anchors.bottom: parent.bottom; x: 16; width: parent.width - 32; height: 1; color: Kit.SgTheme.groupDivider }
         }
         Kit.SgGroupRow {
-          title: "Gaps"
-          subtitle: "Space between windows and around the screen edge"
+          title: PebbleText.t("Gaps")
+          subtitle: PebbleText.t("Space between windows and around the screen edge")
           Kit.SgSwitch {
             checked: !wpage.noGaps
             autoToggle: false
@@ -561,8 +562,8 @@ Column {
           }
         }
         Kit.SgGroupRow {
-          title: "1-window ratio"
-          subtitle: "A lone window keeps a square shape instead of filling the screen"
+          title: PebbleText.t("1-window ratio")
+          subtitle: PebbleText.t("A lone window keeps a square shape instead of filling the screen")
           Kit.SgSwitch {
             checked: wpage.squareRatio
             autoToggle: false
@@ -577,24 +578,24 @@ Column {
         Kit.SgListRow {
           property bool divider: false
           width: parent.width
-          label: "Material"
-          value: !wpage.glassOn ? "Opaque" : wpage.activeGlassPreset ? wpage.activeGlassPreset.name + (wpage.glassModified ? " · edited" : "") : "Custom"
+          label: PebbleText.t("Material")
+          value: !wpage.glassOn ? PebbleText.t("Opaque") : wpage.activeGlassPreset ? PebbleText.preset(wpage.activeGlassPreset) + (wpage.glassModified ? PebbleText.t(" · edited") : "") : PebbleText.t("Custom")
           chevron: true
           onClicked: wpage.host.open("windows/material")
         }
         Kit.SgListRow {
           property bool divider: false
           width: parent.width
-          label: "Depth"
-          value: !wpage.depthOn ? "Flat" : (wpage.depthStyle === "raised" ? "Raised" : "Recessed") + " · " + (wpage.shown.look === "custom" ? "Custom" : String(wpage.shown.look || "").charAt(0).toUpperCase() + String(wpage.shown.look || "").slice(1))
+          label: PebbleText.t("Depth")
+          value: !wpage.depthOn ? PebbleText.t("Flat") : (wpage.depthStyle === "raised" ? PebbleText.t("Raised") : PebbleText.t("Recessed")) + " · " + (wpage.shown.look === "custom" ? PebbleText.t("Custom") : String(wpage.shown.look || "").charAt(0).toUpperCase() + String(wpage.shown.look || "").slice(1))
           chevron: true
           onClicked: wpage.host.open("windows/depth")
         }
         Kit.SgListRow {
           property bool divider: false
           width: parent.width
-          label: "Shape"
-          value: wpage.shapeNow.original ? "Original" : (wpage.shapePresets.filter(function(p) { return p.id === wpage.shapeNow.preset })[0] || { name: "Custom" }).name
+          label: PebbleText.t("Shape")
+          value: wpage.shapeNow.original ? PebbleText.t("Original") : PebbleText.preset(wpage.shapePresets.filter(function(p) { return p.id === wpage.shapeNow.preset })[0] || { name: PebbleText.t("Custom") })
           chevron: true
           onClicked: wpage.host.open("windows/shape")
         }
@@ -610,24 +611,24 @@ Column {
       spacing: 28
 
       Settings.PageHeader {
-        title: "Material"
-        subtitle: "How see-through windows are, and what the glass does to what is behind it."
-        trail: ["Windows"]
+        title: PebbleText.t("Material")
+        subtitle: PebbleText.t("How see-through windows are, and what the glass does to what is behind it.")
+        trail: [PebbleText.t("Windows")]
         onCrumbClicked: wpage.host.open("windows")
       }
 
       Column {
         width: parent.width
         spacing: 10
-        Label { text: wpage.glassOn ? "Opacity · apps and browsers are tuned apart" : "Opacity · windows are opaque now; these apply when glass is on" }
+        Label { text: wpage.glassOn ? PebbleText.t("Opacity · apps and browsers are tuned apart") : PebbleText.t("Opacity · windows are opaque now; these apply when glass is on") }
         Kit.SgGroup {
           width: parent.width
           Repeater {
             model: [
-              { key: "active", label: "Focused apps" },
-              { key: "inactive", label: "Unfocused apps" },
-              { key: "browser_active", label: "Focused browser" },
-              { key: "browser_inactive", label: "Unfocused browser" }
+              { key: "active", label: PebbleText.t("Focused apps") },
+              { key: "inactive", label: PebbleText.t("Unfocused apps") },
+              { key: "browser_active", label: PebbleText.t("Focused browser") },
+              { key: "browser_inactive", label: PebbleText.t("Unfocused browser") }
             ]
             Kit.SgGroupRow {
               id: gr
@@ -648,15 +649,15 @@ Column {
       Column {
         width: parent.width
         spacing: 10
-        Label { text: "Backdrop · what shows through the glass" }
+        Label { text: PebbleText.t("Backdrop · what shows through the glass") }
         Kit.SgGroup {
           width: parent.width
           Repeater {
             model: [
-              { key: "size", label: "Blur size", from: 1, to: 12, step: 1, unit: "px" },
-              { key: "brightness", label: "Backdrop brightness", from: 0.6, to: 1.2, step: 0.02 },
-              { key: "contrast", label: "Backdrop contrast", from: 0.5, to: 1.5, step: 0.05 },
-              { key: "vibrancy", label: "Backdrop colour", hint: "Set to 0% to keep the original colours", from: 0, to: 0.5, step: 0.01 }
+              { key: "size", label: PebbleText.t("Blur size"), from: 1, to: 12, step: 1, unit: "px" },
+              { key: "brightness", label: PebbleText.t("Backdrop brightness"), from: 0.6, to: 1.2, step: 0.02 },
+              { key: "contrast", label: PebbleText.t("Backdrop contrast"), from: 0.5, to: 1.5, step: 0.05 },
+              { key: "vibrancy", label: PebbleText.t("Backdrop colour"), hint: PebbleText.t("Set to 0% to keep the original colours"), from: 0, to: 0.5, step: 0.01 }
             ]
             Kit.SgGroupRow {
               id: gr
@@ -679,8 +680,8 @@ Column {
         width: parent.width
         spacing: 10
         Label {
-          text: "Presets"
-          action: wpage.naming && wpage.renamingId === "" ? "" : "Save as new"
+          text: PebbleText.t("Presets")
+          action: wpage.naming && wpage.renamingId === "" ? "" : PebbleText.t("Save as new")
           onActionClicked: { wpage.renamingId = ""; wpage.naming = true }
         }
         Kit.SgGroup {
@@ -702,7 +703,7 @@ Column {
             height: visible ? 44 : 0
             Text {
               x: 40; anchors.verticalCenter: parent.verticalCenter
-              text: "Custom look · not saved as a preset"
+              text: PebbleText.t("Custom look · not saved as a preset")
               color: Kit.SgTheme.muted; font.family: Kit.SgTheme.font; font.pixelSize: 13
             }
             Rectangle { visible: parent.divider; anchors.bottom: parent.bottom; x: 16; width: parent.width - 32; height: 1; color: Kit.SgTheme.groupDivider }
@@ -719,7 +720,7 @@ Column {
               width: parent.width - x - saveName.width - cancelName.width - 16 - 16
               small: true
               maximumLength: 40
-              placeholderText: wpage.renamingId !== "" ? "New name" : "Name this look"
+              placeholderText: wpage.renamingId !== "" ? PebbleText.t("New name") : PebbleText.t("Name this look")
               onAccepted: saveName.clicked()
               Component.onCompleted: if (wpage.naming) Qt.callLater(focusField)
               onVisibleChanged: if (visible) { text = wpage.renamingId !== "" ? (wpage.presetById(wpage.renamingId) || { name: "" }).name : ""; Qt.callLater(focusField) }
@@ -730,7 +731,7 @@ Column {
               anchors.right: cancelName.left; anchors.rightMargin: 6
               anchors.verticalCenter: parent.verticalCenter
               small: true
-              text: wpage.renamingId !== "" ? "Rename" : "Save"
+              text: wpage.renamingId !== "" ? PebbleText.t("Rename") : PebbleText.t("Save")
               enabled: nameField.text.trim() !== ""
               onClicked: {
                 var name = nameField.text.trim()
@@ -745,7 +746,7 @@ Column {
               anchors.verticalCenter: parent.verticalCenter
               small: true
               kind: "ghost"
-              text: "Cancel"
+              text: PebbleText.t("Cancel")
               onClicked: { wpage.naming = false; wpage.renamingId = "" }
             }
             Rectangle { visible: parent.divider; anchors.bottom: parent.bottom; x: 16; width: parent.width - 32; height: 1; color: Kit.SgTheme.groupDivider }
@@ -779,8 +780,8 @@ Column {
                 x: 40
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 10
-                Text { text: prow.modelData.name; textFormat: Text.PlainText; color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: prow.active ? Font.Medium : Font.Normal }
-                Text { visible: prow.active && wpage.glassModified; text: "Changed since saved"; color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 12 }
+                Text { text: PebbleText.preset(prow.modelData); textFormat: Text.PlainText; color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: prow.active ? Font.Medium : Font.Normal }
+                Text { visible: prow.active && wpage.glassModified; text: PebbleText.t("Changed since saved"); color: Kit.SgTheme.faint; font.family: Kit.SgTheme.font; font.pixelSize: 12 }
               }
               Row {
                 visible: prow.active
@@ -789,17 +790,17 @@ Column {
                 spacing: 6
                 Kit.SgButton {
                   visible: !prow.modelData.builtin && wpage.glassModified
-                  small: true; kind: "primary"; text: "Update"
+                  small: true; kind: "primary"; text: PebbleText.t("Update")
                   onClicked: wpage.glassRun(["update-preset", prow.modelData.id])
                 }
                 Kit.SgButton {
                   visible: !prow.modelData.builtin
-                  small: true; text: "Rename"
+                  small: true; text: PebbleText.t("Rename")
                   onClicked: { wpage.renamingId = prow.modelData.id; wpage.naming = true }
                 }
                 Kit.SgButton {
                   visible: !prow.modelData.builtin
-                  small: true; text: "Delete"; kind: "destructive"
+                  small: true; text: PebbleText.t("Delete"); kind: "destructive"
                   onClicked: deleteDialog.ask(prow.modelData)
                 }
               }
@@ -816,7 +817,7 @@ Column {
           Kit.SgListRow {
             property bool divider: false
             width: parent.width
-            label: wpage.allLooks ? "Fewer looks" : "All built-in looks"
+            label: wpage.allLooks ? PebbleText.t("Fewer looks") : PebbleText.t("All built-in looks")
             value: wpage.allLooks ? "" : String(wpage.glassPresets.filter(function(p) { return p.builtin }).length)
             chevron: !wpage.allLooks
             onClicked: wpage.allLooks = !wpage.allLooks
@@ -827,10 +828,10 @@ Column {
       Kit.SgDialog {
         id: deleteDialog
         property var target: null
-        function ask(p) { target = p; text = "“" + p.name + "” is removed from your presets. The windows keep their current look."; open() }
+        function ask(p) { target = p; text = "“" + p.name + PebbleText.t("” is removed from your presets. The windows keep their current look."); open() }
         icon: "trash"
-        title: "Delete this preset?"
-        confirmText: "Delete"
+        title: PebbleText.t("Delete this preset?")
+        confirmText: PebbleText.t("Delete")
         destructive: true
         onAccepted: if (target) wpage.glassRun(["delete-preset", target.id])
       }
@@ -845,9 +846,9 @@ Column {
       spacing: 28
 
       Settings.PageHeader {
-        title: "Depth"
-        subtitle: "Windows pressed into the page or lifted off it, tuned apart for light and dark themes."
-        trail: ["Windows"]
+        title: PebbleText.t("Depth")
+        subtitle: PebbleText.t("Windows pressed into the page or lifted off it, tuned apart for light and dark themes.")
+        trail: [PebbleText.t("Windows")]
         onCrumbClicked: wpage.host.open("windows")
       }
 
@@ -857,12 +858,12 @@ Column {
         Item {
           width: parent.width
           height: 16
-          Label { text: "Style · three pressed in, three lifted" }
+          Label { text: PebbleText.t("Style · three pressed in, three lifted") }
           Text {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
             readonly property var t: wpage.tuned
-            text: !wpage.depthOn ? "Flat · off" : t.look === "custom" ? "Custom" : Number(t.intensity) === 50 ? "As designed" : "Intensity " + t.intensity + "%"
+            text: !wpage.depthOn ? PebbleText.t("Flat · off") : t.look === "custom" ? PebbleText.t("Custom") : Number(t.intensity) === 50 ? PebbleText.t("As designed") : PebbleText.t("Intensity ") + t.intensity + "%"
             color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 12; font.weight: Font.Medium
           }
         }
@@ -923,10 +924,10 @@ Column {
       Kit.SgGroup {
         width: parent.width
         Kit.SgGroupRow {
-          title: "Tuning for"
-          subtitle: "Each side keeps its own look and intensity" + (wpage.tuning === wpage.themeProfile ? " · this side is in use" : "")
+          title: PebbleText.t("Tuning for")
+          subtitle: PebbleText.t("Each side keeps its own look and intensity") + (wpage.tuning === wpage.themeProfile ? PebbleText.t(" · this side is in use") : "")
           Kit.SgSegmented {
-            model: ["Light themes", "Dark themes"]
+            model: [PebbleText.t("Light themes"), PebbleText.t("Dark themes")]
             segmentWidth: 104
             autoSelect: false
             currentIndex: wpage.tuning === "light" ? 0 : 1
@@ -936,8 +937,8 @@ Column {
         Kit.SgGroupRow {
           id: intensityRow
           readonly property bool usable: wpage.recessLoaded && wpage.tuned.look !== "custom"
-          title: "Intensity"
-          subtitle: wpage.tuned.look === "custom" ? "Custom · pick a style to use this" : ""
+          title: PebbleText.t("Intensity")
+          subtitle: wpage.tuned.look === "custom" ? PebbleText.t("Custom · pick a style to use this") : ""
           enabled: usable
           WSlider {
             enabled: intensityRow.usable
@@ -948,8 +949,8 @@ Column {
           }
         }
         Kit.SgGroupRow {
-          title: "Light from above"
-          subtitle: wpage.depthStyle === "raised" ? "Light the top edge and shade the bottom" : "Shade the top edge and light the bottom lip"
+          title: PebbleText.t("Light from above")
+          subtitle: wpage.depthStyle === "raised" ? PebbleText.t("Light the top edge and shade the bottom") : PebbleText.t("Shade the top edge and light the bottom lip")
           Kit.SgSwitch {
             checked: Number(wpage.tuned.win_light || 0) > 0
             autoToggle: false
@@ -965,8 +966,8 @@ Column {
           }
         }
         Kit.SgGroupRow {
-          title: "Keep light themes readable"
-          subtitle: "On light themes, windows stay nearly solid whatever the sliders say"
+          title: PebbleText.t("Keep light themes readable")
+          subtitle: PebbleText.t("On light themes, windows stay nearly solid whatever the sliders say")
           Kit.SgSwitch {
             checked: wpage.glass.light_readable !== false
             autoToggle: false
@@ -977,8 +978,8 @@ Column {
         Kit.SgListRow {
           property bool divider: false
           width: parent.width
-          label: wpage.details ? "Hide the four sliders" : "Fine-tune"
-          value: wpage.details ? "" : "Depth, softness, light, lip"
+          label: wpage.details ? PebbleText.t("Hide the four sliders") : PebbleText.t("Fine-tune")
+          value: wpage.details ? "" : PebbleText.t("Depth, softness, light, lip")
           chevron: !wpage.details
           onClicked: wpage.details = !wpage.details
         }
@@ -988,15 +989,15 @@ Column {
         visible: wpage.details
         width: parent.width
         spacing: 10
-        Label { text: "Fine-tune · moving these makes the style Custom" }
+        Label { text: PebbleText.t("Fine-tune · moving these makes the style Custom") }
         Kit.SgGroup {
           width: parent.width
           Repeater {
             model: [
-              { key: "win_depth", label: wpage.depthStyle === "raised" ? "Height" : "Depth", from: 0, to: 1, step: 0.05 },
-              { key: "win_soft", label: wpage.depthStyle === "raised" ? "Shadow softness" : "Softness", from: 2, to: 30, step: 1, unit: "px" },
-              { key: "win_light", label: "Light from above", from: 0, to: 1, step: 0.05 },
-              { key: "win_lip", label: wpage.depthStyle === "raised" ? "Top sheen" : "Lower highlight", from: 0, to: 1, step: 0.05 }
+              { key: "win_depth", label: wpage.depthStyle === "raised" ? PebbleText.t("Height") : PebbleText.t("Depth"), from: 0, to: 1, step: 0.05 },
+              { key: "win_soft", label: wpage.depthStyle === "raised" ? PebbleText.t("Shadow softness") : PebbleText.t("Softness"), from: 2, to: 30, step: 1, unit: "px" },
+              { key: "win_light", label: PebbleText.t("Light from above"), from: 0, to: 1, step: 0.05 },
+              { key: "win_lip", label: wpage.depthStyle === "raised" ? PebbleText.t("Top sheen") : PebbleText.t("Lower highlight"), from: 0, to: 1, step: 0.05 }
             ]
             Kit.SgGroupRow {
               id: gr
@@ -1024,17 +1025,17 @@ Column {
       spacing: 28
 
       Settings.PageHeader {
-        title: "Shape"
-        subtitle: "How round every corner is. Saved apart from your colour theme."
-        trail: ["Windows"]
+        title: PebbleText.t("Shape")
+        subtitle: PebbleText.t("How round every corner is. Saved apart from your colour theme.")
+        trail: [PebbleText.t("Windows")]
         onCrumbClicked: wpage.host.open("windows")
       }
 
       Kit.SgGroup {
         width: parent.width
         Kit.SgGroupRow {
-          title: "Roundness"
-          subtitle: "Sharp at 0% · Rounded at 50% · Extra soft at 100%"
+          title: PebbleText.t("Roundness")
+          subtitle: PebbleText.t("Sharp at 0% · Rounded at 50% · Extra soft at 100%")
           WSlider {
             from: 0; to: 100; stepSize: 1
             target: wpage.shapeSaved.original ? 50 : Number(wpage.shapeSaved.amount)
@@ -1045,8 +1046,8 @@ Column {
           }
         }
         Kit.SgGroupRow {
-          title: "Link everything to Roundness"
-          subtitle: wpage.linked ? "On: the four surfaces below follow Roundness" : "Off: each surface below keeps its own corner"
+          title: PebbleText.t("Link everything to Roundness")
+          subtitle: wpage.linked ? PebbleText.t("On: the four surfaces below follow Roundness") : PebbleText.t("Off: each surface below keeps its own corner")
           Kit.SgSwitch {
             checked: wpage.linked
             autoToggle: false
@@ -1064,10 +1065,10 @@ Column {
         width: parent.width
         Repeater {
           model: [
-            { id: "windows", title: "Windows", sub: "App windows and view cards" },
-            { id: "panels", title: "Panels and popups", sub: "Quick-control cards, menus, toasts" },
-            { id: "frame", title: "Rail and frame", sub: "The rail and the edge of the screen" },
-            { id: "controls", title: "Controls", sub: "Buttons, fields and rows. Dots stay round" }
+            { id: "windows", title: PebbleText.t("Windows"), sub: PebbleText.t("App windows and view cards") },
+            { id: "panels", title: PebbleText.t("Panels and popups"), sub: PebbleText.t("Quick-control cards, menus, toasts") },
+            { id: "frame", title: PebbleText.t("Rail and frame"), sub: PebbleText.t("The rail and the edge of the screen") },
+            { id: "controls", title: PebbleText.t("Controls"), sub: PebbleText.t("Buttons, fields and rows. Dots stay round") }
           ]
           Item {
             id: catRow
@@ -1113,7 +1114,7 @@ Column {
       Column {
         width: parent.width
         spacing: 10
-        Label { text: "Presets" }
+        Label { text: PebbleText.t("Presets") }
         Flow {
           width: parent.width
           spacing: 8
@@ -1122,7 +1123,7 @@ Column {
             Kit.SgButton {
               required property var modelData
               readonly property bool chosen: wpage.shapeNow.preset === modelData.id && (modelData.id !== "original" || wpage.shapeNow.original)
-              text: modelData.name
+              text: PebbleText.preset(modelData)
               icon: chosen ? "check" : ""
               armed: chosen
               enabled: !wpage.shapeCommitting
@@ -1138,13 +1139,13 @@ Column {
             width: parent.width - shapeSave.width - 8
             small: false
             maximumLength: 40
-            placeholderText: "Name these corners as a preset"
+            placeholderText: PebbleText.t("Name these corners as a preset")
             onAccepted: shapeSave.clicked()
           }
           Kit.SgButton {
             id: shapeSave
             anchors.right: parent.right
-            text: "Save as preset"
+            text: PebbleText.t("Save as preset")
             enabled: shapeName.text.trim() !== "" && !wpage.shapeCommitting
             onClicked: {
               var name = shapeName.text.trim()

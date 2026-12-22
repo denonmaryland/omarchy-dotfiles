@@ -1,0 +1,11 @@
+#!/bin/bash
+# Called with one of two fixed codes, by the Pebble menu and Quick controls.
+set -eu
+case "${1:-}" in
+  it|en) ;;
+  *) exit 2 ;;
+esac
+[[ "$(omarchy language)" != "$1" ]] || exit 0
+omarchy language "$1"
+# Load translated shortcut descriptions as well.
+hyprctl reload >/dev/null

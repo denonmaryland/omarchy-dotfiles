@@ -5,6 +5,7 @@
 // order: 50
 // subtitle: How windows and workspaces move. Springs start from rest and settle.
 // keywords: animation, animations, spring, springs, bounce, duration, preset, glide, snappy, lively, reduced, focus fade, workspace slide, swipe, swipes, trackpad, gestures, fingers, power saver, tricky tiles
+import "../../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -52,12 +53,12 @@ Column {
     visible: page.found === 0 || body.status === Loader.Error
     width: parent.width
     spacing: 28
-    Settings.PageHeader { title: "Motion"; subtitle: "How windows and workspaces move. Springs start from rest and settle." }
+    Settings.PageHeader { title: PebbleText.t("Motion"); subtitle: PebbleText.t("How windows and workspaces move. Springs start from rest and settle.") }
     Kit.SgGroup {
       width: parent.width
       Kit.SgGroupRow {
-        title: "Tricky Tiles is not installed"
-        subtitle: "Motion and swipes come from the Tricky Tiles plugin. Install it from the Omarchy plugin list, then open this page again."
+        title: PebbleText.t("Tricky Tiles is not installed")
+        subtitle: PebbleText.t("Motion and swipes come from the Tricky Tiles plugin. Install it from the Omarchy plugin list, then open this page again.")
       }
     }
   }

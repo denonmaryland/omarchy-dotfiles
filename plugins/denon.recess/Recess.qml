@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import QtQuick
@@ -50,14 +51,14 @@ Panel {
   property string message: ""
 
   readonly property var lookList: raised
-    ? [{id: "soft", label: "Soft"}, {id: "pebble", label: "Pebble"}, {id: "lifted", label: "Lifted"}]
-    : [{id: "subtle", label: "Subtle"}, {id: "carved", label: "Carved"}, {id: "deep", label: "Deep"}]
-  readonly property var styleList: [{id: "recessed", label: "Recessed"}, {id: "raised", label: "Raised"}]
+    ? [{id: "soft", label: PebbleText.t("Soft")}, {id: "pebble", label: "Pebble"}, {id: "lifted", label: PebbleText.t("Lifted")}]
+    : [{id: "subtle", label: PebbleText.t("Subtle")}, {id: "carved", label: PebbleText.t("Carved")}, {id: "deep", label: PebbleText.t("Deep")}]
+  readonly property var styleList: [{id: "recessed", label: PebbleText.t("Recessed")}, {id: "raised", label: PebbleText.t("Raised")}]
   readonly property var controls: [
-    {key: "win_depth", label: raised ? "Height" : "Depth", min: 0, max: 1, step: 0.05, unit: "%"},
-    {key: "win_soft", label: raised ? "Shadow softness" : "Softness", min: 2, max: 30, step: 1, unit: "px"},
-    {key: "win_light", label: "Light from above", min: 0, max: 1, step: 0.05, unit: "%"},
-    {key: "win_lip", label: raised ? "Top sheen" : "Lower highlight", min: 0, max: 1, step: 0.05, unit: "%"}
+    {key: "win_depth", label: raised ? PebbleText.t("Height") : PebbleText.t("Depth"), min: 0, max: 1, step: 0.05, unit: "%"},
+    {key: "win_soft", label: raised ? PebbleText.t("Shadow softness") : PebbleText.t("Softness"), min: 2, max: 30, step: 1, unit: "px"},
+    {key: "win_light", label: PebbleText.t("Light from above"), min: 0, max: 1, step: 0.05, unit: "%"},
+    {key: "win_lip", label: raised ? PebbleText.t("Top sheen") : PebbleText.t("Lower highlight"), min: 0, max: 1, step: 0.05, unit: "%"}
   ]
   readonly property int lastRow: details ? 4 + controls.length : 4
   readonly property bool busy: writeProc.running || readProc.running
@@ -89,7 +90,7 @@ Panel {
       if (result.theme && (!loaded || result.theme !== theme)) { theme = result.theme; profile = result.theme }
       loaded = true
       message = result.ok ? "" : result.error
-    } catch (e) { message = "Could not read Recess settings." }
+    } catch (e) { message = PebbleText.t("Could not read Recess settings.") }
   }
   // Commands queue per profile so a quick sequence never lands on the wrong one.
   function send(args) {
@@ -176,7 +177,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: "▣"
-    tooltipText: !root.values.enabled ? "Depth · off" : root.raised ? "Depth · windows raised off the screen" : "Depth · windows pressed into the screen"
+    tooltipText: !root.values.enabled ? PebbleText.t("Depth · off") : root.raised ? PebbleText.t("Depth · windows raised off the screen") : PebbleText.t("Depth · windows pressed into the screen")
     onPressed: if (!Motion.PanelMotion.commitHover(root)) root.toggle()
   }
 
@@ -215,12 +216,12 @@ Panel {
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.space(1)
             Text {
-              text: "Depth"; color: root.fg; font.family: root.family
+              text: PebbleText.t("Depth"); color: root.fg; font.family: root.family
               font.pixelSize: Style.font.title + 3; font.weight: Font.Bold
             }
             Text {
-              text: !root.values.enabled ? "Off · windows use the theme's frames"
-                : root.raised ? "Windows lifted off the screen" : "Windows pressed into the screen"
+              text: !root.values.enabled ? PebbleText.t("Off · windows use the theme's frames")
+                : root.raised ? PebbleText.t("Windows lifted off the screen") : PebbleText.t("Windows pressed into the screen")
               color: root.alphaOf(root.fg, 0.55); font.family: root.family; font.pixelSize: Style.font.caption + 1
             }
           }
@@ -298,7 +299,7 @@ Panel {
           Text {
             anchors.left: parent.left; anchors.bottom: parent.bottom
             anchors.margins: Style.space(9)
-            text: "LIVE · " + (root.profile === root.theme ? "your theme" : root.profile + " themes")
+            text: PebbleText.t("LIVE · ") + (root.profile === root.theme ? PebbleText.t("your theme") : PebbleText.t(root.profile + " themes"))
             color: Qt.rgba(1, 1, 1, 0.7); font.family: root.family; font.pixelSize: Style.font.caption - 1; font.letterSpacing: 0.6
             style: Text.Raised; styleColor: Qt.rgba(0, 0, 0, 0.35)
           }
@@ -392,10 +393,10 @@ Panel {
                 id: intensityLabel
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Style.space(2)
-                Text { text: "Intensity"; color: root.fg; font.family: root.family; font.pixelSize: Style.font.body + 1; font.weight: Font.DemiBold }
+                Text { text: PebbleText.t("Intensity"); color: root.fg; font.family: root.family; font.pixelSize: Style.font.body + 1; font.weight: Font.DemiBold }
                 Text {
-                  text: root.custom ? "Custom · pick a look to use this"
-                    : root.raised ? "Height, shadow and sheen together" : "Depth, softness and lip together"
+                  text: root.custom ? PebbleText.t("Custom · pick a look to use this")
+                    : root.raised ? PebbleText.t("Height, shadow and sheen together") : PebbleText.t("Depth, softness and lip together")
                   color: root.alphaOf(root.fg, 0.5); font.family: root.family; font.pixelSize: Style.font.caption
                 }
               }
@@ -448,7 +449,7 @@ Panel {
               border.width: 1; border.color: root.alphaOf(root.fg, 0.45)
             }
             Text {
-              text: "Editing " + root.profile + " themes" + (root.profile === root.theme ? " · now active" : " · tap to switch")
+              text: PebbleText.t("Editing ") + PebbleText.t(root.profile + " themes") + (root.profile === root.theme ? PebbleText.t(" · now active") : PebbleText.t(" · tap to switch"))
               color: root.alphaOf(root.fg, root.selectedRow === 4 || profileMouse.containsMouse ? 0.95 : 0.7)
               font.family: root.family; font.pixelSize: Style.font.caption + 1
               MouseArea {
@@ -462,7 +463,7 @@ Panel {
           }
           Text {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            text: root.details ? "Less ‹" : "Details ›"
+            text: root.details ? PebbleText.t("Less ‹") : PebbleText.t("Details ›")
             color: root.alphaOf(root.fg, detailsMouse.containsMouse ? 0.95 : 0.7)
             font.family: root.family; font.pixelSize: Style.font.caption + 1; font.weight: Font.DemiBold
             MouseArea {
@@ -765,9 +766,9 @@ Panel {
     Item {
       width: parent.width
       height: scaleLeft.implicitHeight
-      Text { id: scaleLeft; text: "Flat"; color: root.alphaOf(root.fg, 0.4); font.family: root.family; font.pixelSize: Style.font.caption - 1 }
-      Text { anchors.horizontalCenter: parent.horizontalCenter; text: "As designed"; color: root.alphaOf(root.fg, 0.4); font.family: root.family; font.pixelSize: Style.font.caption - 1 }
-      Text { anchors.right: parent.right; text: root.raised ? "Twice as high" : "Twice as deep"; color: root.alphaOf(root.fg, 0.4); font.family: root.family; font.pixelSize: Style.font.caption - 1 }
+      Text { id: scaleLeft; text: PebbleText.t("Flat"); color: root.alphaOf(root.fg, 0.4); font.family: root.family; font.pixelSize: Style.font.caption - 1 }
+      Text { anchors.horizontalCenter: parent.horizontalCenter; text: PebbleText.t("As designed"); color: root.alphaOf(root.fg, 0.4); font.family: root.family; font.pixelSize: Style.font.caption - 1 }
+      Text { anchors.right: parent.right; text: root.raised ? PebbleText.t("Twice as high") : PebbleText.t("Twice as deep"); color: root.alphaOf(root.fg, 0.4); font.family: root.family; font.pixelSize: Style.font.caption - 1 }
     }
   }
 

@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Motion
 import QtQuick
 import QtQuick.Shapes
@@ -145,11 +146,11 @@ Panel {
   }
 
   function formatDuration(ms) {
-    if (!(ms > 0)) return "now"
+    if (!(ms > 0)) return PebbleText.t("now")
     var minutes = Math.floor(ms / 60000)
     var hours = Math.floor(minutes / 60)
     var days = Math.floor(hours / 24)
-    if (days > 0) return days + "d " + (hours % 24) + "h"
+    if (days > 0) return days + PebbleText.t("d ") + (hours % 24) + "h"
     if (hours > 0) return hours + "h " + (minutes % 60) + "m"
     return Math.max(1, minutes) + "m"
   }
@@ -175,8 +176,8 @@ Panel {
 
   function balanceDetailText(b) {
     if (!b || !(b.funded > 0)) return ""
-    var text = formatMoney(b.spent, b.currency) + " spent of " + formatMoney(b.funded, b.currency) + " funded"
-    if (b.estimated) text += " · estimated"
+    var text = formatMoney(b.spent, b.currency) + PebbleText.t(" spent of ") + formatMoney(b.funded, b.currency) + PebbleText.t(" funded")
+    if (b.estimated) text += PebbleText.t(" · estimated")
     return text
   }
 
@@ -203,9 +204,9 @@ Panel {
       else extras.push(w)
     }
     var main = []
-    if (weekly) main.push({ window: weekly, label: "Weekly", big: true })
-    if (session) main.push({ window: session, label: "5-hour window", big: !weekly })
-    for (var j = 0; j < extras.length && main.length === 0; j++) main.push({ window: extras[j], label: extras[j].title, big: true })
+    if (weekly) main.push({ window: weekly, label: PebbleText.t("Weekly"), big: true })
+    if (session) main.push({ window: session, label: PebbleText.t("5-hour window"), big: !weekly })
+    for (var j = 0; j < extras.length && main.length === 0; j++) main.push({ window: extras[j], label: PebbleText.t(extras[j].title), big: true })
     return { main: main, extras: main.length ? extras.filter(function(e) { return main.every(function(m) { return m.window !== e }) }) : [],
              weeklyOnly: !!weekly && !session }
   }
@@ -227,8 +228,8 @@ Panel {
     if (ms <= 0) return ""
     var when = new Date(root.nowMs + ms)
     var sameDay = new Date(root.nowMs).toDateString() === when.toDateString()
-    return "Resets " + (ms > 24 * 3600 * 1000 ? Qt.formatDateTime(when, "ddd h:mm AP") + " · " : (sameDay ? "" : "tomorrow · "))
-      + "in " + formatDuration(ms)
+    return PebbleText.t("Resets ") + (ms > 24 * 3600 * 1000 ? when.toLocaleString(PebbleText.locale, PebbleText.t("ddd h:mm AP")) + " · " : (sameDay ? "" : PebbleText.t("tomorrow · ")))
+      + PebbleText.t("in ") + formatDuration(ms)
   }
 
   function updatedAgo() {
@@ -239,7 +240,7 @@ Panel {
     }
     if (!newest) return ""
     var mins = Math.floor((root.nowMs - newest) / 60000)
-    return mins < 1 ? "Updated just now" : "Updated " + formatDuration(mins * 60000) + " ago"
+    return mins < 1 ? PebbleText.t("Updated just now") : PebbleText.t("Updated ") + formatDuration(mins * 60000) + PebbleText.t(" ago")
   }
 
   function todayTokens(p) {
@@ -259,7 +260,7 @@ Panel {
     if (!p) return ""
     if (String(p.usageStatusText || "") !== "") return p.usageStatusText
     var tier = String(p.tierLabel || "")
-    if (tier === "") return "Subscription"
+    if (tier === "") return PebbleText.t("Subscription")
     return tier.charAt(0).toUpperCase() + tier.slice(1)
   }
 
@@ -275,11 +276,11 @@ Panel {
   function dayName(date) {
     var parsed = new Date(String(date || "") + "T00:00:00")
     if (isNaN(parsed.getTime())) return String(date || "")
-    return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][parsed.getDay()]
+    return [PebbleText.t("Sun"), PebbleText.t("Mon"), PebbleText.t("Tue"), PebbleText.t("Wed"), PebbleText.t("Thu"), PebbleText.t("Fri"), PebbleText.t("Sat")][parsed.getDay()]
   }
 
   function dayLabel(date, today) {
-    if (today) return "Today"
+    if (today) return PebbleText.t("Today")
     return dayName(date)
   }
 
@@ -294,8 +295,8 @@ Panel {
     // instead of taking a section of their own. Billing-API agents never
     // count prompts, and "0 prompts" would read as a quiet day, not a gap.
     if (today && provider && provider.hasPromptStats !== false)
-      text += " · " + Number(provider.todayPrompts || 0) + " prompts · "
-        + Number(provider.todaySessions || 0) + " sessions"
+      text += " · " + Number(provider.todayPrompts || 0) + PebbleText.t(" prompts · ")
+        + Number(provider.todaySessions || 0) + PebbleText.t(" sessions")
     return text
   }
 
@@ -330,10 +331,10 @@ Panel {
 
   function modelTooltip(row) {
     if (!row) return ""
-    return "In " + usage.formatTokenCount(row.input)
-      + " · out " + usage.formatTokenCount(row.output)
-      + " · cache read " + usage.formatTokenCount(row.cacheRead)
-      + " · cache write " + usage.formatTokenCount(row.cacheWrite)
+    return PebbleText.t("In ") + usage.formatTokenCount(row.input)
+      + PebbleText.t(" · out ") + usage.formatTokenCount(row.output)
+      + PebbleText.t(" · cache read ") + usage.formatTokenCount(row.cacheRead)
+      + PebbleText.t(" · cache write ") + usage.formatTokenCount(row.cacheWrite)
   }
 
   // Only speaks up when the numbers cover more than this machine.
@@ -346,7 +347,7 @@ Panel {
   function resetCreditsLine(r) {
     if (!r) return ""
     var n = Number(r.available || 0)
-    var line = n + (n === 1 ? " banked reset" : " banked resets")
+    var line = n + (n === 1 ? PebbleText.t(" banked reset") : PebbleText.t(" banked resets"))
     var soonest = 0
     var list = r.credits || []
     for (var i = 0; i < list.length; i++) {
@@ -355,7 +356,7 @@ Panel {
     }
     if (soonest > 0) {
       var d = new Date(soonest * 1000)
-      line += " · expires " + d.toLocaleDateString(Qt.locale(), "MMM d")
+      line += PebbleText.t(" · expires ") + d.toLocaleDateString(PebbleText.locale, PebbleText.t("MMM d"))
     }
     return line
   }
@@ -365,14 +366,14 @@ Panel {
     var c = (r.credits || [])[0]
     var bits = []
     if (c && c.description) bits.push(c.description)
-    bits.push("Click, then confirm.")
+    bits.push(PebbleText.t("Click, then confirm."))
     return bits.join("\n")
   }
 
   function footerText() {
     if (usage.syncStatusText !== "") return usage.syncStatusText
     if (provider && provider.syncEnabled && provider.syncDeviceCount > 0)
-      return "Merged from " + provider.syncDeviceCount + " device" + (provider.syncDeviceCount === 1 ? "" : "s")
+      return PebbleText.t("Merged from ") + provider.syncDeviceCount + (provider.syncDeviceCount === 1 ? PebbleText.t(" device") : PebbleText.t(" devices"))
     return ""
   }
 
@@ -465,9 +466,9 @@ Panel {
       var w = bindingWindow(p)
       var left = leftOf(w)
       var line = p.name || p.providerId
-      if (left < 0) line += ": no usage data"
+      if (left < 0) line += PebbleText.t(": no usage data")
       else {
-        line += " " + Math.round(left * 100) + "% left"
+        line += " " + Math.round(left * 100) + PebbleText.t("% left")
         var reset = resetLine(w)
         if (reset !== "") line += " · " + reset.charAt(0).toLowerCase() + reset.slice(1)
       }
@@ -655,7 +656,7 @@ Panel {
               anchors.left: parent.left
               anchors.leftMargin: Style.space(2)
               anchors.verticalCenter: parent.verticalCenter
-              text: "Usage limits"
+              text: PebbleText.t("Usage limits")
               color: root.foreground
               font.family: root.fontFamily
               font.pixelSize: Motion.PanelMotion.tide ? Style.space(20) : Style.font.title + 1
@@ -667,7 +668,7 @@ Panel {
               spacing: Style.space(8)
               Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: usage.refreshing ? "Refreshing…" : root.updatedAgo()
+                text: usage.refreshing ? PebbleText.t("Refreshing…") : root.updatedAgo()
                 color: root.alpha(root.foreground, 0.5)
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption + 1
@@ -684,7 +685,7 @@ Panel {
                   RotationAnimation on rotation { running: usage.refreshing; loops: Animation.Infinite; from: 0; to: 360; duration: 900 }
                 }
                 MouseArea { id: refreshMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.refreshNow() }
-                PanelToolTip { visible: refreshMouse.containsMouse; text: "Refresh (R)"; fontFamily: root.fontFamily }
+                PanelToolTip { visible: refreshMouse.containsMouse; text: PebbleText.t("Refresh (R)"); fontFamily: root.fontFamily }
               }
             }
           }
@@ -693,7 +694,7 @@ Panel {
             visible: root.providers.length === 0
             width: parent.width
             topPadding: Style.space(24)
-            text: "No AI coding subscriptions found.\nAgents show up here once you've used them."
+            text: PebbleText.t("No AI coding subscriptions found.\nAgents show up here once you've used them.")
             color: root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.body
@@ -734,7 +735,7 @@ Panel {
                     color: index === 0 ? Commons.Color.accent : root.alpha(root.foreground, 0.55)
                   }
                   Text {
-                    text: usage.formatTokenCount(root.todayTokens(modelData)) + " today"
+                    text: usage.formatTokenCount(root.todayTokens(modelData)) + PebbleText.t(" today")
                     color: root.alpha(root.foreground, 0.72)
                     font.family: root.fontFamily
                     font.pixelSize: Style.font.bodySmall + 1
@@ -748,7 +749,7 @@ Panel {
               anchors.bottom: parent.bottom
               spacing: Style.space(4)
               Text {
-                text: "Token history"
+                text: PebbleText.t("Token history")
                 color: historyMouse.containsMouse || root.showHistory ? root.foreground : root.alpha(root.foreground, 0.72)
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.bodySmall + 1
@@ -814,7 +815,7 @@ Panel {
               }
             }
 
-            Motion.GlassSection { width: parent.width; text: "TOKENS BY DAY"; foreground: root.foreground; fontFamily: root.fontFamily }
+            Motion.GlassSection { width: parent.width; text: PebbleText.t("TOKENS BY DAY"); foreground: root.foreground; fontFamily: root.fontFamily }
             Repeater {
               model: history.days
               DayRow {
@@ -826,7 +827,7 @@ Panel {
               }
             }
 
-            Motion.GlassSection { visible: history.models.length > 0; width: parent.width; text: "TOKENS BY MODEL"; foreground: root.foreground; fontFamily: root.fontFamily }
+            Motion.GlassSection { visible: history.models.length > 0; width: parent.width; text: PebbleText.t("TOKENS BY MODEL"); foreground: root.foreground; fontFamily: root.fontFamily }
             Repeater {
               model: history.models
               ModelRow {
@@ -939,7 +940,7 @@ Panel {
       Gauge {
         visible: !!card.agent && !!card.agent.balance && card.agent.balance.funded > 0
         width: parent.width
-        label: "Credits"
+        label: PebbleText.t("Credits")
         sub: card.agent && card.agent.balance ? root.balanceDetailText(card.agent.balance) : ""
         level: card.agent && card.agent.balance && card.agent.balance.funded > 0 ? root.clamp(card.agent.balance.remaining / card.agent.balance.funded, 0, 1) : -1
         big: true
@@ -965,9 +966,9 @@ Panel {
           var bits = []
           for (var i = 0; i < card.fuel.extras.length; i++) {
             var w = card.fuel.extras[i]
-            bits.push(w.title + " · " + Math.round(root.leftOf(w) * 100) + "% left")
+            bits.push(PebbleText.t(w.title) + " · " + Math.round(root.leftOf(w) * 100) + PebbleText.t("% left"))
           }
-          if (card.fuel.weeklyOnly) bits.push("No 5-hour limit on this plan")
+          if (card.fuel.weeklyOnly) bits.push(PebbleText.t("No 5-hour limit on this plan"))
           return bits.join("   ")
         }
         color: root.alpha(root.foreground, 0.5)
@@ -1017,7 +1018,7 @@ Panel {
           Text {
             id: resetLabel
             anchors.centerIn: parent
-            text: usage.resetRunning && usage.resetProvider === card.agent.providerId ? "Resetting…" : (resetRow.confirming ? "Confirm reset" : "Use reset")
+            text: usage.resetRunning && usage.resetProvider === card.agent.providerId ? PebbleText.t("Resetting…") : (resetRow.confirming ? PebbleText.t("Confirm reset") : PebbleText.t("Use reset"))
             color: root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption + 1
@@ -1109,7 +1110,7 @@ Panel {
         }
         Text {
           anchors.baseline: parent.children[0].baseline
-          text: "left"
+          text: PebbleText.t("left")
           color: root.alpha(root.foreground, 0.5)
           font.family: root.fontFamily
           font.pixelSize: Style.font.bodySmall + 1

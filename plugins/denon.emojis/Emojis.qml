@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -23,7 +24,12 @@ Item {
   property bool opened: false
   property string filterText: ""
 
-  property var all: []          // emoji-data.json
+  property var entries: []      // emoji-data.json
+  readonly property var all: PebbleText.italian ? entries.map(function(entry) {
+    var info = names[entry.e]
+    return info ? Object.assign({}, entry, { n: info[0], k: entry.k + " " + entry.n + " " + info[1] }) : entry
+  }) : entries
+  property var names: ({})      // localized names and search terms
   property var recent: []       // emoji strings, newest first
   property var items: []        // what is shown, in order: data objects
   property var itemRow: []      // items index -> rows index
@@ -34,9 +40,9 @@ Item {
   readonly property int gap: 8
   readonly property int listHeight: 250
   readonly property var sections: [
-    { id: "recent", label: "Recent" }, { id: "smileys", label: "Smileys" }, { id: "people", label: "People" },
-    { id: "nature", label: "Nature" }, { id: "food", label: "Food" }, { id: "travel", label: "Travel" },
-    { id: "objects", label: "Objects" }, { id: "symbols", label: "Symbols" }
+    { id: "recent", label: PebbleText.t("Recent") }, { id: "smileys", label: PebbleText.t("Smileys") }, { id: "people", label: PebbleText.t("People") },
+    { id: "nature", label: PebbleText.t("Nature") }, { id: "food", label: PebbleText.t("Food") }, { id: "travel", label: PebbleText.t("Travel") },
+    { id: "objects", label: PebbleText.t("Objects") }, { id: "symbols", label: PebbleText.t("Symbols") }
   ]
   property string topSection: "recent"
   readonly property string recentPath: Quickshell.env("HOME") + "/.local/state/denon-emojis/recent.json"
@@ -90,14 +96,14 @@ Item {
         var d = root.all[i]
         if (d.k.toLowerCase().indexOf(needle) >= 0 || d.n.toLowerCase().indexOf(needle) >= 0) out.push(d)
       }
-      groups.push({ id: "results", label: out.length === 1 ? "1 match" : out.length + " matches", start: 0, count: out.length })
+      groups.push({ id: "results", label: out.length === 1 ? PebbleText.t("1 match") : out.length + PebbleText.t(" matches"), start: 0, count: out.length })
     } else {
       var map = root.byEmoji()
       var rec = []
       for (var r = 0; r < root.recent.length && rec.length < root.columns; r++)
         if (map[root.recent[r]]) rec.push(map[root.recent[r]])
       if (rec.length) {
-        groups.push({ id: "recent", label: "Recent", start: 0, count: rec.length })
+        groups.push({ id: "recent", label: PebbleText.t("Recent"), start: 0, count: rec.length })
         out = rec.slice()
       }
       for (var s = 1; s < root.sections.length; s++) {
@@ -186,10 +192,16 @@ Item {
   ListModel { id: rows }
 
   FileView {
+    path: PebbleText.italian ? decodeURIComponent(Qt.resolvedUrl("it.json").toString().replace(/^file:\/\//, "")) : ""
+    printErrors: false
+    onLoaded: root.names = PebbleText.parse(text())
+  }
+  onAllChanged: if (root.opened) root.rebuild()
+
+  FileView {
     path: Qt.resolvedUrl("emoji-data.json").toString().replace(/^file:\/\//, "")
     onLoaded: {
-      try { root.all = JSON.parse(text()) } catch (e) { root.all = [] }
-      if (root.opened) root.rebuild()
+      try { root.entries = JSON.parse(text()) } catch (e) { root.entries = [] }
     }
   }
 
@@ -259,7 +271,7 @@ Item {
           Text {
             anchors.fill: parent
             visible: input.text === ""
-            text: "Search emoji…"
+            text: PebbleText.t("Search emoji…")
             color: Kit.SgTheme.disabled
             font: input.font
             elide: Text.ElideRight
@@ -436,7 +448,7 @@ Item {
         Text {
           width: parent.width
           horizontalAlignment: Text.AlignHCenter
-          text: "No emoji match"
+          text: PebbleText.t("No emoji match")
           textFormat: Text.PlainText
           color: Kit.SgTheme.text
           font.family: Kit.SgTheme.font
@@ -446,7 +458,7 @@ Item {
         Text {
           width: parent.width
           horizontalAlignment: Text.AlignHCenter
-          text: "Try a shorter word, like “heart” or “sun”."
+          text: PebbleText.t("Try a shorter word, like “heart” or “sun”.")
           textFormat: Text.PlainText
           color: Kit.SgTheme.muted
           font.family: Kit.SgTheme.font
@@ -501,7 +513,7 @@ Item {
           anchors.verticalCenterOffset: 1
           spacing: 16
           Repeater {
-            model: ["←→↑↓ move", "↵ insert", "Super Ctrl E"]
+            model: [PebbleText.t("←→↑↓ move"), PebbleText.t("↵ insert"), "Super Ctrl E"]
             Text {
               required property string modelData
               text: modelData

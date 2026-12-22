@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Motion
 import QtQuick
 import QtQuick.Shapes
@@ -133,7 +134,7 @@ Panel {
     profile = next
     run(["powerprofilesctl", "set", next])
   }
-  readonly property string profileLabel: profile === "power-saver" ? "Saver" : profile === "performance" ? "Performance" : "Balanced"
+  readonly property string profileLabel: profile === "power-saver" ? PebbleText.t("Saver") : profile === "performance" ? PebbleText.t("Performance") : PebbleText.t("Balanced")
 
   // ---------------------------------------------------------------- rail grip
   WidgetButton {
@@ -145,7 +146,7 @@ Panel {
     hasVisualContent: true
     fixedHeight: grip.vertical ? Style.space(38) : -1
     fixedWidth: grip.vertical ? -1 : Style.space(38)
-    tooltipText: "Control corner · " + Math.round(root.batteryLevel * 100) + "%" + (root.timeLeft ? " · " + root.timeLeft : "")
+    tooltipText: PebbleText.t("Control corner · ") + Math.round(root.batteryLevel * 100) + "%" + (root.timeLeft ? " · " + root.timeLeft : "")
     onPressed: function(buttonCode) {
       if (!Motion.PanelMotion.commitHover(root)) root.toggle()
     }
@@ -343,11 +344,11 @@ Panel {
       Level { x: root.edgeX(Style.space(14), width); y: root.edgeY(fan.rV - Style.space(10), height); glyph: root.volumeMuted ? "󰝟" : "󰕾"; value: root.volume; tint: root.accent; target: "omarchy.audio" }
       Level { x: root.edgeX(Style.space(14), width); y: root.edgeY(fan.rM - Style.space(8), height); glyph: root.micMuted ? "󰍭" : "󰍬"; value: root.mic; tint: root.fg; target: "omarchy.audio" }
 
-      Toggle { angle: 21; glyph: "󰖩"; on: root.wifiOn; tip: "Wi-Fi · right-click for networks"; onFlip: { root.wifiOn = !root.wifiOn; root.run(["nmcli", "radio", "wifi", root.wifiOn ? "on" : "off"]) } onMore: root.openFull("omarchy.network") }
-      Toggle { angle: 32; glyph: "󰂯"; on: root.btOn; tip: "Bluetooth · right-click for devices"; onFlip: { root.btOn = !root.btOn; root.run(["bluetoothctl", "power", root.btOn ? "on" : "off"]) } onMore: root.openFull("omarchy.bluetooth") }
-      Toggle { angle: 43; glyph: "󰖔"; on: root.nightOn; tip: "Night light"; onFlip: { root.nightOn = !root.nightOn; root.run(["omarchy", "toggle", "nightlight"]) } onMore: root.openFull("omarchy.monitor") }
-      Toggle { angle: 54; glyph: "󰂛"; on: root.dndOn; tip: "Do not disturb"; onFlip: { root.dndOn = !root.dndOn; root.run(["omarchy-toggle-notification-silencing"]) } onMore: root.openFull("omarchy.notifications") }
-      Toggle { angle: 65; glyph: "󰅶"; on: root.awakeOn; tip: "Keep awake"; onFlip: { root.awakeOn = !root.awakeOn; root.run(["omarchy", "toggle", "idle", "toggle"]) } onMore: {} }
+      Toggle { angle: 21; glyph: "󰖩"; on: root.wifiOn; tip: PebbleText.t("Wi-Fi · right-click for networks"); onFlip: { root.wifiOn = !root.wifiOn; root.run(["nmcli", "radio", "wifi", root.wifiOn ? "on" : "off"]) } onMore: root.openFull("omarchy.network") }
+      Toggle { angle: 32; glyph: "󰂯"; on: root.btOn; tip: PebbleText.t("Bluetooth · right-click for devices"); onFlip: { root.btOn = !root.btOn; root.run(["bluetoothctl", "power", root.btOn ? "on" : "off"]) } onMore: root.openFull("omarchy.bluetooth") }
+      Toggle { angle: 43; glyph: "󰖔"; on: root.nightOn; tip: PebbleText.t("Night light"); onFlip: { root.nightOn = !root.nightOn; root.run(["omarchy", "toggle", "nightlight"]) } onMore: root.openFull("omarchy.monitor") }
+      Toggle { angle: 54; glyph: "󰂛"; on: root.dndOn; tip: PebbleText.t("Do not disturb"); onFlip: { root.dndOn = !root.dndOn; root.run(["omarchy-toggle-notification-silencing"]) } onMore: root.openFull("omarchy.notifications") }
+      Toggle { angle: 65; glyph: "󰅶"; on: root.awakeOn; tip: PebbleText.t("Keep awake"); onFlip: { root.awakeOn = !root.awakeOn; root.run(["omarchy", "toggle", "idle", "toggle"]) } onMore: {} }
       Toggle { angle: 76; glyph: "󰇣"; on: false; tip: "Dropbox"; onFlip: root.openFull("omarchy.dropbox"); onMore: root.openFull("omarchy.dropbox") }
 
       // The battery, in the corner.
@@ -360,7 +361,7 @@ Panel {
         spacing: Style.space(2)
         Text {
           x: root.sx > 0 ? 0 : batteryCol.width - width
-          text: (root.charging ? "Charging" : "On battery") + (root.timeLeft ? " · " + root.timeLeft : "")
+          text: (root.charging ? PebbleText.t("Charging") : PebbleText.t("On battery")) + (root.timeLeft ? " · " + root.timeLeft : "")
           color: root.muted; font.family: root.family; font.pixelSize: Style.space(12)
         }
         Text {
@@ -391,7 +392,7 @@ Panel {
               id: recordRow
               spacing: Style.space(6)
               Rectangle { anchors.verticalCenter: parent.verticalCenter; width: Style.space(9); height: width; radius: width / 2; color: Commons.Color.urgent }
-              Text { text: "Record"; color: root.fg; font.family: root.family; font.pixelSize: Style.space(12) }
+              Text { text: PebbleText.t("Record"); color: root.fg; font.family: root.family; font.pixelSize: Style.space(12) }
             }
             MouseArea {
               anchors.fill: parent

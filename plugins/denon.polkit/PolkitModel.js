@@ -17,10 +17,11 @@ function fingerprintConfiguredFromPamConfig(raw) {
   return false
 }
 
-function authorizationLabel(message) {
+function authorizationLabel(message, tr) {
+  var t = tr || function(s) { return s }
   var text = String(message || "")
   var match = text.match(/^Authentication is (?:needed|required) to run [`']([^`']+)[`'] as /i)
-  return match ? "Authorize running '" + match[1] + "'" : text
+  return match ? t("Authorize running '") + match[1] + "'" : text
 }
 
 if (typeof module !== "undefined") {

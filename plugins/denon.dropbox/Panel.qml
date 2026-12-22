@@ -1,5 +1,6 @@
 // Pebble Shell: Omarchy's Dropbox panel as a rail drawer (shared denon.bar
 // panels: PopupPanel host, glass hero and section labels).
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Motion
 import QtQuick
 import QtQuick.Controls
@@ -24,16 +25,16 @@ Panel {
   property int phraseIndex: 0
 
   readonly property var activePhrases: [
-    "Filing files",
-    "Distributing data",
-    "Shuffling folders",
-    "Boxing bytes",
-    "Sorting stuff",
-    "Syncing secrets",
-    "Packing packets",
-    "Moving memories",
-    "Wrangling revisions",
-    "Cataloging chaos"
+    PebbleText.t("Filing files"),
+    PebbleText.t("Distributing data"),
+    PebbleText.t("Shuffling folders"),
+    PebbleText.t("Boxing bytes"),
+    PebbleText.t("Sorting stuff"),
+    PebbleText.t("Syncing secrets"),
+    PebbleText.t("Packing packets"),
+    PebbleText.t("Moving memories"),
+    PebbleText.t("Wrangling revisions"),
+    PebbleText.t("Cataloging chaos")
   ]
   readonly property string heroPhraseText: activePhrases[phraseIndex % activePhrases.length]
   readonly property color foreground: bar ? bar.foreground : Commons.Color.foreground
@@ -41,7 +42,7 @@ Panel {
   readonly property color dim: Qt.darker(foreground, 1.55)
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property color iconColor: dropbox.authenticated && dropbox.active ? foreground : dim
-  readonly property string toggleHint: dropbox.active ? "Pause syncing" : "Resume syncing"
+  readonly property string toggleHint: dropbox.active ? PebbleText.t("Pause syncing") : PebbleText.t("Resume syncing")
   readonly property color barIconColor: dropbox.authenticated && dropbox.active ? barForeground : Qt.darker(barForeground, 1.55)
   // Only claim the header cursor when the switch is actually on screen —
   // "header" stays navigable, but an absent CLI leaves nothing to highlight.
@@ -248,7 +249,7 @@ Panel {
               id: hero
               width: parent.width
               title: "Dropbox"
-              meta: dropbox.active ? root.heroPhraseText : "Syncing paused"
+              meta: dropbox.active ? root.heroPhraseText : PebbleText.t("Syncing paused")
               foreground: root.foreground
               fontFamily: root.fontFamily
               iconOpacity: dropbox.active ? 1.0 : 0.5
@@ -308,7 +309,7 @@ Panel {
             Column {
               width: parent.width
               spacing: Style.spacing.labelGap
-              InfoPair { label: "Stored"; value: Model.usageText(dropbox.usedBytes, dropbox.quotaBytes, dropbox.quotaKnown) }
+              InfoPair { label: PebbleText.t("Stored"); value: Model.usageText(dropbox.usedBytes, dropbox.quotaBytes, dropbox.quotaKnown, PebbleText.t) }
             }
           }
 
@@ -323,7 +324,7 @@ Panel {
             spacing: Style.space(10)
 
             Motion.GlassSection {
-              text: "RECENT FILES"
+              text: PebbleText.t("RECENT FILES")
               foreground: root.foreground
               fontFamily: root.fontFamily
             }
@@ -331,7 +332,7 @@ Panel {
             Text {
               visible: dropbox.files.length === 0
               width: parent.width
-              text: "No synced files found."
+              text: PebbleText.t("No synced files found.")
               color: root.dim
               font.family: root.fontFamily
               font.pixelSize: Style.font.body
@@ -428,7 +429,7 @@ Panel {
         Text {
           textFormat: Text.PlainText
           Layout.fillWidth: true
-          text: dropbox.installed ? "Login to Dropbox" : "Dropbox CLI is not installed"
+          text: dropbox.installed ? PebbleText.t("Login to Dropbox") : PebbleText.t("Dropbox CLI is not installed")
           color: root.foreground
           font.family: root.fontFamily
           font.pixelSize: Style.font.body
@@ -438,7 +439,7 @@ Panel {
         Text {
           textFormat: Text.PlainText
           Layout.fillWidth: true
-          text: dropbox.installed ? "Start the authentication flow" : "Install Dropbox from the service menu"
+          text: dropbox.installed ? PebbleText.t("Start the authentication flow") : PebbleText.t("Install Dropbox from the service menu")
           color: root.dim
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption
@@ -461,7 +462,7 @@ Panel {
     id: fileRow
     property var file: null
     property int rowIndex: 0
-    readonly property string fileName: file ? String(file.name || "Untitled") : "Untitled"
+    readonly property string fileName: file ? String(file.name || PebbleText.t("Untitled")) : PebbleText.t("Untitled")
 
     hasCursor: root.cursorActive && root.focusSection === "files" && root.fileIndex === rowIndex
     foreground: root.foreground
@@ -511,7 +512,7 @@ Panel {
         Text {
           textFormat: Text.PlainText
           Layout.fillWidth: true
-          text: Model.fileMeta(fileRow.file)
+          text: Model.fileMeta(fileRow.file, undefined, PebbleText.t)
           color: root.dim
           font.family: root.fontFamily
           font.pixelSize: Style.font.caption

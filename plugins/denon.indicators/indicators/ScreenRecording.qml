@@ -1,3 +1,4 @@
+import "../../denon.bar/i18n"
 import QtQuick
 import Quickshell.Io
 import qs.Ui
@@ -10,8 +11,8 @@ BarIndicator {
   active: recording
   activeText: "󰻂"
   inactiveText: "󰻂"
-  activeTooltipText: "Stop recording"
-  inactiveTooltipText: "Screen Recording"
+  activeTooltipText: PebbleText.t("Stop recording")
+  inactiveTooltipText: PebbleText.t("Screen Recording")
 
   function refresh() {
     if (!root.bar || statusProc.running) return

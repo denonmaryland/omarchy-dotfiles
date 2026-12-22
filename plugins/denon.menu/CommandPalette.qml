@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -29,7 +30,8 @@ Item {
   readonly property bool globalSearch: searching && atRoot
 
   property var windows: []
-  property var settingsPages: []
+  property var rawPages: []
+  readonly property var settingsPages: PebbleText.pages(rawPages)
   readonly property bool settingsFromPlugin: settingsPages.length > 0
   property var themes: []
   property string currentTheme: ""
@@ -147,7 +149,7 @@ Item {
     var value = ""
     if (!inSearch) {
       if (values[id] !== undefined) value = values[id]
-      else if (disabled) value = "Installed"
+      else if (disabled) value = PebbleText.t("Installed")
       else if (entry.description && menu.activeMenu !== "root") value = entry.description
     }
     var parentPath = menu.parentPathFor(id)
@@ -155,14 +157,14 @@ Item {
       kind: isPicker ? "picker" : entry.kind,
       rid: id,
       label: entry.label,
-      desc: menu.activeMenu === "root" && !inSearch ? (Data.rootDescriptions[id] || entry.description || "") : "",
+      desc: menu.activeMenu === "root" && !inSearch ? (PebbleText.t(Data.rootDescriptions[id]) || entry.description || "") : "",
       value: inSearch ? (parentPath || (entry.parent === "root" ? "Menu" : "")) : value,
-      shortcut: inSearch ? "" : shortcutFor(id),
-      icon: Data.iconFor(id),
+      shortcut: id === "pebble-language" ? "Super Ctrl Alt L" : inSearch ? "" : shortcutFor(id),
+      icon: id.indexOf("pebble-language") === 0 ? "browser" : Data.iconFor(id),
       chevron: !inSearch && (isMenu || isPicker),
       checked: checked,
       disabled: disabled,
-      hint: (isMenu || isPicker ? "Open " : "Run ") + (menu.pathFor(id) || entry.label),
+      hint: (isMenu || isPicker ? PebbleText.t("Open ") : PebbleText.t("Run ")) + (menu.pathFor(id) || entry.label),
       verb: isMenu || isPicker ? "open" : "run",
       action: entry.action || "",
       target: entry.kind === "link" ? (entry.target || id) : id
@@ -171,7 +173,7 @@ Item {
 
   function appRow(entry) {
     return mk({ kind: "app", rid: entry.id, label: entry.label, value: entry.description || "App",
-                icon: "app", hint: "Launch " + entry.label, verb: "launch", extra: entry.appId || "" })
+                icon: "app", hint: PebbleText.t("Launch ") + entry.label, verb: "launch", extra: entry.appId || "" })
   }
 
   function rebuild() {
@@ -260,8 +262,8 @@ Item {
       var words = [page.title].concat(page.keywords || []).join(" ")
       if (Data.textMatches(q, words)) {
         settings.push(mk({ kind: "setting", rid: "settings." + page.id, label: page.title,
-                           value: "Settings", icon: Data.settingsIcons[page.id.split("/")[0]] || "settings",
-                           hint: "Open Settings › " + page.title, verb: "open", extra: page.id,
+                           value: PebbleText.t("Settings"), icon: Data.settingsIcons[page.id.split("/")[0]] || "settings",
+                           hint: PebbleText.t("Open Settings › ") + page.title, verb: "open", extra: page.id,
                            score: Data.textScore(q, page.title) }))
       }
       var items = page.items || []
@@ -270,18 +272,18 @@ Item {
         if (!Data.textMatches(q, [it.title].concat(it.keywords || []).join(" "))) continue
         settings.push(mk({ kind: "setting", rid: "settings." + page.id + "." + t, label: it.title,
                            value: page.title, icon: Data.settingsIcons[page.id.split("/")[0]] || "settings",
-                           hint: "Open Settings › " + page.title, verb: "open", extra: page.id,
+                           hint: PebbleText.t("Open Settings › ") + page.title, verb: "open", extra: page.id,
                            score: Data.textScore(q, it.title) + 1 }))
       }
     }
 
     for (var w = 0; w < windows.length; w++) {
       var win = windows[w]
-      var text = [win.title, win.cls, Data.prettyClass(win.cls)].join(" ")
+      var text = [win.title, win.cls, PebbleText.t(Data.prettyClass(win.cls))].join(" ")
       if (!Data.textMatches(q, text)) continue
-      wins.push(mk({ kind: "window", rid: "window." + win.address, label: win.title || Data.prettyClass(win.cls),
-                     value: Data.prettyClass(win.cls), badge: win.workspace, icon: Data.windowIcon(win.cls),
-                     hint: "Switch to " + (win.workspace ? "workspace " + win.workspace : "this window"),
+      wins.push(mk({ kind: "window", rid: "window." + win.address, label: win.title || PebbleText.t(Data.prettyClass(win.cls)),
+                     value: PebbleText.t(Data.prettyClass(win.cls)), badge: win.workspace, icon: Data.windowIcon(win.cls),
+                     hint: PebbleText.t("Switch to ") + (win.workspace ? PebbleText.t("workspace ") + win.workspace : PebbleText.t("this window")),
                      verb: "focus", extra: win.address, score: Data.textScore(q, win.title) }))
     }
 
@@ -294,10 +296,10 @@ Item {
       out.push(header(title, out.length === 0))
       for (var n = 0; n < Math.min(limit, list.length); n++) { delete list[n].score; out.push(list[n]) }
     }
-    add("Commands", commands, 6)
-    add("Settings", settings, 4)
-    add("Windows", wins, 5)
-    add("Apps", apps, 6)
+    add(PebbleText.t("Commands"), commands, 6)
+    add(PebbleText.t("Settings"), settings, 4)
+    add(PebbleText.t("Windows"), wins, 5)
+    add(PebbleText.t("Apps"), apps, 6)
     if (out.length === 0) return noResults(q)
     return out
   }
@@ -305,23 +307,23 @@ Item {
   // R8: nothing matched. Say so, then offer to look elsewhere.
   function noResults(q) {
     return [
-      mk({ type: "empty", label: "No results for “" + q + "”",
-           desc: atRoot ? "Try an app name, a window title, a setting or a command." : "Try another word, or search everything from the menu root.",
+      mk({ type: "empty", label: PebbleText.t("No results for “") + q + "”",
+           desc: atRoot ? PebbleText.t("Try an app name, a window title, a setting or a command.") : PebbleText.t("Try another word, or search everything from the menu root."),
            rowHeight: 104 }),
-      header("Look elsewhere", true),
-      mk({ kind: "web", rid: "web", label: "Search the web for “" + q + "”", value: "Browser", icon: "browser",
-           hint: "Opens your browser", verb: "search", extra: q }),
-      mk({ kind: "files", rid: "files", label: "Search files for “" + q + "”", value: "Files", icon: "folder",
-           hint: "Finds files by name in your home folder", verb: "search", extra: q })
+      header(PebbleText.t("Look elsewhere"), true),
+      mk({ kind: "web", rid: "web", label: PebbleText.t("Search the web for “") + q + "”", value: "Browser", icon: "browser",
+           hint: PebbleText.t("Opens your browser"), verb: "search", extra: q }),
+      mk({ kind: "files", rid: "files", label: PebbleText.t("Search files for “") + q + "”", value: PebbleText.t("Files"), icon: "folder",
+           hint: PebbleText.t("Finds files by name in your home folder"), verb: "search", extra: q })
     ]
   }
 
   function fileRows() {
     var out = []
-    if (filesProc.running) return [mk({ type: "empty", label: "Searching files for “" + filesQuery + "”…", desc: "Looking in your home folder.", rowHeight: 104 })]
-    if (filesUnavailable) return [mk({ type: "empty", label: "File search unavailable", desc: "Install fd to search files from the palette.", rowHeight: 104 })]
-    if (files.length === 0) return [mk({ type: "empty", label: "No files named like “" + filesQuery + "”", desc: "Hidden folders are skipped.", rowHeight: 104 })]
-    out.push(header("Files", true))
+    if (filesProc.running) return [mk({ type: "empty", label: PebbleText.t("Searching files for “") + filesQuery + "”…", desc: PebbleText.t("Looking in your home folder."), rowHeight: 104 })]
+    if (filesUnavailable) return [mk({ type: "empty", label: PebbleText.t("File search unavailable"), desc: PebbleText.t("Install fd to search files from the palette."), rowHeight: 104 })]
+    if (files.length === 0) return [mk({ type: "empty", label: PebbleText.t("No files named like “") + filesQuery + "”", desc: PebbleText.t("Hidden folders are skipped."), rowHeight: 104 })]
+    out.push(header(PebbleText.t("Files"), true))
     var home = Quickshell.env("HOME")
     for (var i = 0; i < files.length; i++) {
       var path = files[i]
@@ -329,13 +331,13 @@ Item {
       var name = path.slice(slash + 1).replace(/\/$/, "")
       var dir = path.slice(0, slash).replace(home, "~")
       out.push(mk({ kind: "file", rid: "file." + i, label: name, value: dir, icon: /\/$/.test(path) ? "folder" : "file",
-                    hint: "Show in Files", verb: "show", extra: path }))
+                    hint: PebbleText.t("Show in Files"), verb: "show", extra: path }))
     }
     return out
   }
 
   function themeRows(q) {
-    var out = [header("Installed", true)]
+    var out = [header(PebbleText.t("Installed"), true)]
     for (var i = 0; i < themes.length; i++) {
       var t = themes[i]
       if (q && !Data.textMatches(q, t.name + " " + t.slug)) continue
@@ -343,25 +345,25 @@ Item {
                     swatch: t.bg || "#1d1d1d", hint: t.name, verb: "apply", extra: t.slug }))
     }
     if (out.length === 1) {
-      out = [mk({ type: "empty", label: "No themes match “" + q + "”", desc: "Install one, or try another name.", rowHeight: 104 })]
+      out = [mk({ type: "empty", label: PebbleText.t("No themes match “") + q + "”", desc: PebbleText.t("Install one, or try another name."), rowHeight: 104 })]
     }
     var install = menu.item("install.style.theme")
     if (install && install.action && menu.isVisible(install) && !menu.isDisabled(install))
-      out.push(mk({ kind: "install", rid: "install.theme", label: "Install a theme…", icon: "plus",
-                    hint: "Install a theme", verb: "open", action: install.action }))
+      out.push(mk({ kind: "install", rid: "install.theme", label: PebbleText.t("Install a theme…"), icon: "plus",
+                    hint: PebbleText.t("Install a theme"), verb: "open", action: install.action }))
     return out
   }
 
   function fontRows(q) {
-    var out = [header("Monospace · used in terminals, editors and the shell", true)]
+    var out = [header(PebbleText.t("Monospace · used in terminals, editors and the shell"), true)]
     for (var i = 0; i < fonts.length; i++) {
       var f = fonts[i]
       if (q && !Data.textMatches(q, f)) continue
       out.push(mk({ type: "font", kind: "font", rid: "font." + i, label: f, checked: f === currentFont,
-                    value: f === currentFont ? "Current" : (Data.ligatureFonts.test(f) ? "Ligatures" : ""),
+                    value: f === currentFont ? PebbleText.t("Current") : (Data.ligatureFonts.test(f) ? PebbleText.t("Ligatures") : ""),
                     hint: f, verb: "apply", extra: f, rowHeight: 56 }))
     }
-    if (out.length === 1) return [mk({ type: "empty", label: "No fonts match “" + q + "”", desc: "Install more from Install › Style › Font.", rowHeight: 104 })]
+    if (out.length === 1) return [mk({ type: "empty", label: PebbleText.t("No fonts match “") + q + "”", desc: PebbleText.t("Install more from Install › Style › Font."), rowHeight: 104 })]
     return out
   }
 
@@ -540,10 +542,10 @@ Item {
           pages.push({ id: String(list[i].id), title: String(list[i].title || list[i].id),
                        keywords: list[i].keywords || [], items: list[i].items || [] })
         }
-        pal.settingsPages = pages
-      } catch (e) { pal.settingsPages = [] }
+        pal.rawPages = pages
+      } catch (e) { pal.rawPages = [] }
     }
-    onLoadFailed: { pal.settingsPages = [] }
+    onLoadFailed: { pal.rawPages = [] }
   }
 
   Process {
@@ -759,11 +761,11 @@ Item {
         Text {
           anchors.fill: parent
           visible: input.text === ""
-          text: pal.picker === "theme" ? "Search themes…"
-            : pal.picker === "font" ? "Search fonts…"
-            : pal.picker === "files" ? "Filter files…"
-            : head.drill ? "Filter " + String((pal.menu && pal.menu.item(pal.active)) ? pal.menu.item(pal.active).label : "").toLowerCase().replace(/…$/, "") + "…"
-            : "Search the menu…"
+          text: pal.picker === "theme" ? PebbleText.t("Search themes…")
+            : pal.picker === "font" ? PebbleText.t("Search fonts…")
+            : pal.picker === "files" ? PebbleText.t("Filter files…")
+            : head.drill ? PebbleText.t("Filter ") + String((pal.menu && pal.menu.item(pal.active)) ? pal.menu.item(pal.active).label : "").toLowerCase().replace(/…$/, "") + "…"
+            : PebbleText.t("Search the menu…")
           color: Kit.SgTheme.disabled
           font: input.font
           elide: Text.ElideRight
@@ -953,7 +955,7 @@ Item {
               spacing: 2
               Text {
                 width: parent.width
-                text: row.type === "font" ? "The quick brown fox 0123" : row.label
+                text: row.type === "font" ? PebbleText.t("The quick brown fox 0123") : row.label
                 textFormat: Text.PlainText
                 elide: Text.ElideRight
                 color: row.ink
@@ -1131,7 +1133,7 @@ Item {
           Text {
             anchors.right: parent.right
             anchors.baseline: pvTitle.baseline
-            text: (preview.lightTheme ? "Light" : "Dark") + " · " + (pal.armed && pal.armed.extra === pal.currentTheme ? "current" : "preview only")
+            text: (preview.lightTheme ? PebbleText.t("Light") : PebbleText.t("Dark")) + " · " + (pal.armed && pal.armed.extra === pal.currentTheme ? PebbleText.t("current") : PebbleText.t("preview only"))
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.font
             font.pixelSize: 12
@@ -1207,7 +1209,7 @@ Item {
           Text {
             id: paletteLabel
             y: mini.y + mini.height + 14
-            text: "Palette"
+            text: PebbleText.t("Palette")
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.font
             font.pixelSize: 12
@@ -1232,7 +1234,7 @@ Item {
           }
           Text {
             y: swatches.y + 32 + 10
-            text: "bg " + String(preview.bg) + "   text " + String(preview.fg) + "   accent " + String(preview.acc)
+            text: PebbleText.t("bg ") + String(preview.bg) + PebbleText.t("   text ") + String(preview.fg) + PebbleText.t("   accent ") + String(preview.acc)
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.mono
             font.pixelSize: 11
@@ -1260,15 +1262,15 @@ Item {
         font.pixelSize: 12
         text: {
           var r = pal.armed
-          if (pal.picker === "theme") return pal.themes.length + (pal.showPreview ? " themes · preview follows selection" : " themes")
-          if (pal.picker === "font") return pal.fonts.length + " fonts installed"
-          if (pal.picker === "files") return pal.files.length + " files · " + (r ? r.value + "/" + r.label : "")
-          if (pal.searching) return r && r.hint ? r.hint : (pal.atRoot ? "Apps, windows, settings and commands" : "")
+          if (pal.picker === "theme") return pal.themes.length + (pal.showPreview ? PebbleText.t(" themes · preview follows selection") : PebbleText.t(" themes"))
+          if (pal.picker === "font") return pal.fonts.length + PebbleText.t(" fonts installed")
+          if (pal.picker === "files") return pal.files.length + PebbleText.t(" files · ") + (r ? r.value + "/" + r.label : "")
+          if (pal.searching) return r && r.hint ? r.hint : (pal.atRoot ? PebbleText.t("Apps, windows, settings and commands") : "")
           if (pal.active === "root") return "Menu"
           var n = 0
           for (var i = 0; i < rows.count; i++) if (rows.get(i).type === "row") n++
           var e = pal.menu ? pal.menu.item(pal.active) : null
-          return n + (n === 1 ? " item in " : " items in ") + (e ? String(e.label).replace(/…$/, "") : "")
+          return n + (n === 1 ? PebbleText.t(" item in ") : PebbleText.t(" items in ")) + (e ? String(e.label).replace(/…$/, "") : "")
         }
       }
       Row {
@@ -1281,13 +1283,13 @@ Item {
         Repeater {
           model: {
             var r = pal.armed
-            var verb = r && r.verb ? r.verb : "open"
-            if (pal.picker === "theme") return ["↑↓ move", "↵ apply", Data.routeShortcuts.theme]
-            if (pal.picker === "font") return ["↑↓ move", "↵ apply"]
-            if (pal.picker === "files") return ["↑↓ move", "← back", "↵ show"]
-            if (pal.searching) return ["↑↓ move", "↵ " + verb]
-            if (pal.active === "root") return [Data.routeShortcuts.root, "↑↓ move", "↵ " + verb]
-            return ["↑↓ move", "← back", "↵ " + verb]
+            var verb = PebbleText.t(r && r.verb ? r.verb : "open")
+            if (pal.picker === "theme") return [PebbleText.t("↑↓ move"), PebbleText.t("↵ apply"), Data.routeShortcuts.theme]
+            if (pal.picker === "font") return [PebbleText.t("↑↓ move"), PebbleText.t("↵ apply")]
+            if (pal.picker === "files") return [PebbleText.t("↑↓ move"), PebbleText.t("← back"), PebbleText.t("↵ show")]
+            if (pal.searching) return [PebbleText.t("↑↓ move"), "↵ " + verb]
+            if (pal.active === "root") return [Data.routeShortcuts.root, PebbleText.t("↑↓ move"), "↵ " + verb]
+            return [PebbleText.t("↑↓ move"), PebbleText.t("← back"), "↵ " + verb]
           }
           Text {
             required property var modelData
@@ -1305,9 +1307,9 @@ Item {
   Kit.SgDialog {
     id: uninstall
     icon: "trash"
-    title: "Uninstall " + (pal.uninstallTarget ? pal.uninstallTarget.label : "") + "?"
-    text: "The app and its menu entry are removed."
-    confirmText: "Uninstall"
+    title: PebbleText.t("Uninstall ") + (pal.uninstallTarget ? pal.uninstallTarget.label : "") + "?"
+    text: PebbleText.t("The app and its menu entry are removed.")
+    confirmText: PebbleText.t("Uninstall")
     destructive: true
     onAccepted: {
       var t = pal.uninstallTarget

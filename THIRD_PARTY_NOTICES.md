@@ -60,3 +60,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Italian emoji names and keywords
+
+`plugins/denon.emojis/it.json` contains Italian annotations adapted from
+[Unicode CLDR](https://github.com/unicode-org/cldr/tree/a08ef0b1fb92a1347b63ebeebc4e12f26ab1cdb4/common).
+See [Unicode License v3](plugins/denon.emojis/LICENSE-CLDR.txt).
+To rebuild, run `python3 plugins/denon.emojis/tools/build-it.py /path/to/cldr/common/{annotations,annotationsDerived}/it.xml` in Bash.
