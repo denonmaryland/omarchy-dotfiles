@@ -10,7 +10,7 @@ import "AppSearch.js" as AppSearch
 
 // Apps (Solid Glass build-out, Package 7). Two surfaces over the same app
 // list the stock dock grid and menu show: Quickshell's DesktopEntries, the
-// stock hidden-entry rules (launcher.hides plus hidden-entries.sh), the stock
+// stock hidden-entry rules (launcher.hides plus desktop-entries.sh), the stock
 // search order (AppSearch.js, copied) and the stock launch path (gtk-launch in
 // a uwsm scope; terminal apps through omarchy-launch-tui). A service plugin is
 // not handed shell.appLibrary (only "menu" plugins are), hence the copies.
@@ -71,9 +71,9 @@ Item {
   Process {
     id: hiddenScan
     property string acc: ""
-    command: ["bash", "-c", "cat \"$1\" 2>/dev/null; printf '\\n'; \"$2\" \"$3\"", "sh",
+    command: ["bash", "-c", "cat \"$1\" 2>/dev/null; printf '\\n'; if [ -f \"$2/desktop-entries.sh\" ]; then bash \"$2/desktop-entries.sh\" \"$3\" | sed -n 's/^hidden\\t//p'; else bash \"$2/hidden-entries.sh\" \"$3\"; fi", "sh",
               root.omarchyPath + "/default/omarchy/launcher.hides",
-              root.omarchyPath + "/shell/services/hidden-entries.sh",
+              root.omarchyPath + "/shell/services",
               [Quickshell.env("XDG_CURRENT_DESKTOP"), Quickshell.env("XDG_SESSION_DESKTOP"), Quickshell.env("DESKTOP_SESSION")]
                 .filter(function(v) { return String(v || "") !== "" }).join(":")]
     stdout: StdioCollector {

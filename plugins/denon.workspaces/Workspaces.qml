@@ -27,7 +27,7 @@ BarWidget {
   // Omarchy 4.5 gives every monitor its own workspaces 1-10, numbered by
   // Hyprland in a block of ten per monitor (1-10, 11-20, ...; see 4.5's
   // default/hypr/monitor-workspaces.lua), and records each connector's block
-  // in ~/.local/state/omarchy/monitor-workspaces. While that file lists any
+  // in a file under ~/.local/state/omarchy. While that file lists any
   // monitor, each bar shows its own monitor's block, labelled 1-10, as the
   // 4.5 bar does. Without it (Omarchy 4.0.6) the widget keeps showing
   // workspaces 1-10 and the focused one, exactly as before.
@@ -53,14 +53,28 @@ BarWidget {
     root.blocks = next
   }
 
+  // Omarchy 4.6 moved the file to monitors/workspaces; 4.5 has it at
+  // monitor-workspaces. The new one wins, as an update can leave the old behind.
+  readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy"
+
   FileView {
     id: blocksFile
-    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy/monitor-workspaces"
+    path: root.stateDir + "/monitors/workspaces"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
     onLoaded: root.readBlocks(text())
-    onLoadFailed: root.readBlocks("")
+    onLoadFailed: oldBlocksFile.reload()
+  }
+
+  FileView {
+    id: oldBlocksFile
+    path: root.stateDir + "/monitor-workspaces"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: blocksFile.reload()
+    onLoaded: if (!blocksFile.loaded) root.readBlocks(text())
+    onLoadFailed: if (!blocksFile.loaded) root.readBlocks("")
   }
 
   function blockOf(id) {

@@ -175,7 +175,7 @@ shot() {
   # A just-configured output can return a successful but all-black frame.
   # Retry those frames as well as capture errors, keeping the chip checks strict.
   for _ in 1 2 3 4 5; do
-    if env WAYLAND_DISPLAY="$display" grim -o "$screen" "$out/$name" 2>"$tmp/grim.log"; then
+    if env WAYLAND_DISPLAY="$display" timeout 10 grim -o "$screen" "$out/$name" 2>"$tmp/grim.log"; then
       [[ $(magick "$out/$name" -format '%[fx:maxima>0.01]' info:) == 1 ]] && return 0
       echo "output was blank" > "$tmp/grim.log"
     fi

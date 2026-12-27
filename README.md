@@ -277,6 +277,15 @@ By hand instead: copy the files from `~/.config/omarchy-dotfiles-backup/<time>/`
 - Icons in `denon.menu/icons` and `denon.tray/icons` are from [Lucide](https://lucide.dev) (ISC).
 - Themes and wallpapers belong to their creators.
 
+## Testing against a new Omarchy
+
+After an Omarchy update, run this from an Omarchy desktop. It installs these dots into a throwaway home, starts the real desktop with them in a sandbox, opens the panels and fails on anything that broke. Your own setup is left alone.
+
+```bash
+tests/full-desktop.sh
+tests/multi-monitor-workspaces.sh
+```
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
