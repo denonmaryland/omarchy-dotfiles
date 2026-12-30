@@ -131,7 +131,7 @@ The desktop screenshots use these themes and their included wallpapers.
 
 ## Install
 
-You need a working Omarchy 4 install (4.0.6 or newer; 4.5 and 4.6 supported). The installer adds one system package if it is missing, `qt6-5compat`, which the rail draws its edges with; it asks for your password for that.
+You need a working Omarchy 4 install (4.0.6 or newer; 4.5 and 4.6 supported). The installer adds no system packages.
 
 ```bash
 git clone https://github.com/denonmaryland/omarchy-dotfiles
@@ -180,6 +180,13 @@ Paste this repository's link into your coding agent (Claude Code, Codex and so o
 4. Tell the user where the backup folder is (the installer prints it) and how to set their name (see "Make it yours").
 
 Don't copy files into `~/.config` by hand or edit `hypr/monitors.lua`. The installer backs up everything it replaces; hand edits skip that.
+
+### The rail turned into the plain Omarchy bar
+
+Older versions needed the system package `qt6-5compat`. Removing
+an app that had brought it in (Kdenlive, for example) could remove it too, and
+after the next reboot the rail and Workspaces were gone. Pebble no
+longer needs that package: pull this repo and re-run `./install.sh`.
 
 ### Updating to Omarchy 4.6
 
