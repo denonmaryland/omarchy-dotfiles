@@ -47,12 +47,17 @@ if [[ ${1:-} != "--inside" ]]; then
   # `omarchy restart shell` waits a minute for a systemd service the sandbox
   # doesn't have. The test restarts the shell itself.
   restart="$(realpath "$(command -v omarchy-restart-shell)")"
+  # The dots must not need qt6-5compat: Omarchy doesn't ship it, and removing an
+  # app can take it away. Hide it so using it again fails here.
+  hide=()
+  compat=/usr/lib/qt6/qml/Qt5Compat
+  [[ -d "$compat" ]] && hide=(--tmpfs "$compat")
   timeout --kill-after=5 170 bwrap \
     --ro-bind / / --dev /dev --dev-bind-try /dev/dri /dev/dri --proc /proc \
     --tmpfs /tmp --tmpfs /home --tmpfs /root --tmpfs /run \
     --perms 0700 --dir "$run" --ro-bind "$parent" "$run/parent-wayland" \
     --dir /home/tester --ro-bind "$repo" /tmp/dots --bind "$out" /tmp/out \
-    --ro-bind /usr/bin/true "$restart" \
+    --ro-bind /usr/bin/true "$restart" "${hide[@]}" \
     --unshare-pid --unshare-net --unshare-ipc --die-with-parent --new-session \
     --clearenv --setenv HOME /home/tester --setenv USER "$(id -un)" \
     --setenv PATH /usr/local/bin:/usr/bin --setenv LANG "${LANG:-C.UTF-8}" \

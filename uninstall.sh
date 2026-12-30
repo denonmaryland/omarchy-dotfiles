@@ -11,7 +11,7 @@
 # With no install backup at all it stops and changes nothing.
 # The current state is copied to a new "...-uninstall" backup folder first, so this can be
 # undone too. Hello Lock, Theme Studio, Tricky Tiles and Softly are left installed (they are
-# their own plugins), and so are qt6-5compat, hypr/monitors.lua and hypr/touchpad-control.lua.
+# their own plugins), and so are qt6-5compat (older versions installed it), hypr/monitors.lua and hypr/touchpad-control.lua.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -86,7 +86,7 @@ fi
 echo "First backup: ${runs[0]/#"$HOME"/\~}"
 if ((${#restore[@]})); then echo "Put back your original (${#restore[@]}):"; for p in "${restore[@]}"; do show "$p"; done; fi
 if ((${#remove[@]})); then echo "Remove, it wasn't there before (${#remove[@]}):"; for p in "${remove[@]}"; do show "$p"; done; fi
-echo "Left alone: Hello Lock, Theme Studio, Tricky Tiles, Softly, qt6-5compat, monitors.lua, touchpad-control.lua."
+echo "Left alone: Hello Lock, Theme Studio, Tricky Tiles, Softly, monitors.lua, touchpad-control.lua."
 
 gtk_hook="$config/omarchy/hooks/theme-set.d/90-pebble-gtk"
 gtk=0

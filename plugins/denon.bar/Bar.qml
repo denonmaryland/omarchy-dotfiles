@@ -4,7 +4,6 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Effects
-import Qt5Compat.GraphicalEffects
 import QtQuick.Layouts
 import qs.Commons
 import qs.Commons as Commons
@@ -1415,6 +1414,18 @@ Item {
     }
   }
 
+  // Shows one item only where another is opaque (or clear, when inverted).
+  component AlphaMask: ShaderEffect {
+    id: alphaMask
+    property Item sourceItem
+    property Item cutItem
+    property bool invert: false
+    readonly property real inverted: invert ? 1 : 0
+    readonly property var source: ShaderEffectSource { sourceItem: alphaMask.sourceItem }
+    readonly property var cut: ShaderEffectSource { sourceItem: alphaMask.cutItem }
+    fragmentShader: Qt.resolvedUrl("mask.frag.qsb")
+  }
+
   // A 1px rounded ring whose colour follows a five-stop vertical gradient.
   component RimRing: Item {
     id: rim
@@ -1446,7 +1457,7 @@ Item {
       border.width: 1
       border.color: "black"
     }
-    OpacityMask { anchors.fill: parent; source: rimFill; maskSource: rimShape }
+    AlphaMask { anchors.fill: parent; sourceItem: rimFill; cutItem: rimShape }
   }
 
   // A soft drop shadow that is cut away wherever the shape itself is, so a
@@ -1485,10 +1496,10 @@ Item {
         color: "black"
       }
     }
-    OpacityMask {
+    AlphaMask {
       anchors.fill: shadowSource
-      source: shadowSource
-      maskSource: shadowCut
+      sourceItem: shadowSource
+      cutItem: shadowCut
       invert: true
     }
   }

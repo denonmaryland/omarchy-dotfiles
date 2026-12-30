@@ -2,7 +2,6 @@ import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import QtQuick
 import QtQuick.Effects
-import Qt5Compat.GraphicalEffects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Io
@@ -564,6 +563,18 @@ BarWidget {
     renderType: Text.NativeRendering
   }
 
+  // Shows one item only where another is opaque (or clear, when inverted).
+  component AlphaMask: ShaderEffect {
+    id: alphaMask
+    property Item sourceItem
+    property Item cutItem
+    property bool invert: false
+    readonly property real inverted: invert ? 1 : 0
+    readonly property var source: ShaderEffectSource { sourceItem: alphaMask.sourceItem }
+    readonly property var cut: ShaderEffectSource { sourceItem: alphaMask.cutItem }
+    fragmentShader: Qt.resolvedUrl("mask.frag.qsb")
+  }
+
   // A 1px rounded ring whose colour follows a five-stop vertical gradient.
   component RimRing: Item {
     id: rim
@@ -595,7 +606,7 @@ BarWidget {
       border.width: 1
       border.color: "black"
     }
-    OpacityMask { anchors.fill: parent; source: rimFill; maskSource: rimShape }
+    AlphaMask { anchors.fill: parent; sourceItem: rimFill; cutItem: rimShape }
   }
 
   // A soft drop shadow cut away wherever the shape itself is.
@@ -633,7 +644,7 @@ BarWidget {
         color: "black"
       }
     }
-    OpacityMask { anchors.fill: shadowSource; source: shadowSource; maskSource: shadowCut; invert: true }
+    AlphaMask { anchors.fill: shadowSource; sourceItem: shadowSource; cutItem: shadowCut; invert: true }
   }
 
   GridLayout {
