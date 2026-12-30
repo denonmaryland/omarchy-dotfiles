@@ -1,3 +1,4 @@
+import "../../denon.bar/i18n"
 import QtQuick
 import qs.Commons
 import qs.Ui
@@ -11,8 +12,8 @@ BarIndicator {
   active: dnd
   activeText: "󰂛"
   inactiveText: "󰂛"
-  activeTooltipText: "Allow Notifications"
-  inactiveTooltipText: "Silence Notifications"
+  activeTooltipText: PebbleText.t("Allow Notifications")
+  inactiveTooltipText: PebbleText.t("Silence Notifications")
 
   onPressed: function() {
     if (root.notificationService) {

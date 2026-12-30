@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import QtQuick
@@ -42,20 +43,20 @@ Panel {
   property string manageId: ""     // user preset whose Rename/Delete row is shown
   property bool renaming: false
   property int openCount: 0
-  property string message: "Loading…"
+  property string message: PebbleText.t("Loading…")
 
   readonly property var lookKeys: ["active", "inactive", "browser_active", "browser_inactive", "size", "contrast", "brightness", "vibrancy"]
   readonly property var windows: [
-    {key: "active", label: "Focused apps", min: 0.4, max: 1, step: 0.01},
-    {key: "inactive", label: "Unfocused apps", min: 0.4, max: 1, step: 0.01},
-    {key: "browser_active", label: "Focused browser", min: 0.4, max: 1, step: 0.01},
-    {key: "browser_inactive", label: "Unfocused browser", min: 0.4, max: 1, step: 0.01}
+    {key: "active", label: PebbleText.t("Focused apps"), min: 0.4, max: 1, step: 0.01},
+    {key: "inactive", label: PebbleText.t("Unfocused apps"), min: 0.4, max: 1, step: 0.01},
+    {key: "browser_active", label: PebbleText.t("Focused browser"), min: 0.4, max: 1, step: 0.01},
+    {key: "browser_inactive", label: PebbleText.t("Unfocused browser"), min: 0.4, max: 1, step: 0.01}
   ]
   readonly property var texture: [
-    {key: "size", label: "Blur strength", min: 1, max: 12, step: 1},
-    {key: "contrast", label: "Backdrop contrast", min: 0.5, max: 1.5, step: 0.05},
-    {key: "brightness", label: "Backdrop brightness", min: 0.6, max: 1.2, step: 0.02},
-    {key: "vibrancy", label: "Backdrop color", min: 0, max: 0.5, step: 0.01}
+    {key: "size", label: PebbleText.t("Blur strength"), min: 1, max: 12, step: 1},
+    {key: "contrast", label: PebbleText.t("Backdrop contrast"), min: 0.5, max: 1.5, step: 0.05},
+    {key: "brightness", label: PebbleText.t("Backdrop brightness"), min: 0.6, max: 1.2, step: 0.02},
+    {key: "vibrancy", label: PebbleText.t("Backdrop color"), min: 0, max: 0.5, step: 0.01}
   ]
   readonly property var controls: page === 0 ? windows : texture
   readonly property bool busy: writeProc.running || readProc.running
@@ -89,11 +90,11 @@ Panel {
       if (result.presets) presets = result.presets
       presetId = result.preset || result.values.preset || ""
       loaded = true
-      message = result.ok ? (saved ? "Saved · applied to your desktop" : "") : result.error
+      message = result.ok ? (saved ? PebbleText.t("Saved · applied to your desktop") : "") : result.error
       if (!result.ok) return
       var idx = indexOfPreset(presetId)
       if (idx >= 0) { stripCursor = idx; Qt.callLater(function() { strip.reveal(idx) }) }
-    } catch (e) { message = "Could not read Glass settings." }
+    } catch (e) { message = PebbleText.t("Could not read Glass settings.") }
   }
   function indexOfPreset(id) {
     for (var i = 0; i < presets.length; i++) if (presets[i].id === id) return i
@@ -110,13 +111,13 @@ Panel {
     if (busy || Object.keys(pending).length === 0) return
     const key = Object.keys(pending)[0], value = pending[key]
     const p = Object.assign({}, pending); delete p[key]; pending = p
-    message = "Applying…"
+    message = PebbleText.t("Applying…")
     writeProc.command = ["/usr/bin/python3", helper, "set", key, String(value)]
     writeProc.running = true
   }
   function run(args) {
     if (busy || Object.keys(pending).length) return false
-    message = "Applying…"
+    message = PebbleText.t("Applying…")
     writeProc.command = ["/usr/bin/python3", helper].concat(args)
     writeProc.running = true
     return true
@@ -184,7 +185,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: "◈"
-    tooltipText: root.activePreset ? "Glass · " + root.activePreset.name + (root.modified ? " (edited)" : "") : "Glass · opacity, blur & backdrop"
+    tooltipText: root.activePreset ? PebbleText.t("Glass · ") + PebbleText.preset(root.activePreset) + (root.modified ? PebbleText.t(" (edited)") : "") : PebbleText.t("Glass · opacity, blur & backdrop")
     onPressed: if (!Motion.PanelMotion.commitHover(root)) root.toggle()
   }
 
@@ -222,11 +223,11 @@ Panel {
             id: headerText
             anchors.verticalCenter: parent.verticalCenter
             spacing: Style.space(2)
-            Text { text: "Glass"; color: root.fg; font.family: root.family; font.pixelSize: Style.font.title + 1; font.weight: Font.Bold }
+            Text { text: PebbleText.t("Glass"); color: root.fg; font.family: root.family; font.pixelSize: Style.font.title + 1; font.weight: Font.Bold }
             Text {
-              text: !root.values.enabled ? "Off · apps are solid"
-                : root.activePreset ? root.activePreset.name + (root.modified ? " · edited" : " · applied")
-                : "Custom look"
+              text: !root.values.enabled ? PebbleText.t("Off · apps are solid")
+                : root.activePreset ? PebbleText.preset(root.activePreset) + (root.modified ? PebbleText.t(" · edited") : PebbleText.t(" · applied"))
+                : PebbleText.t("Custom look")
               color: root.alphaOf(root.fg, 0.6); font.family: root.family; font.pixelSize: Style.font.caption + 1
             }
           }
@@ -265,7 +266,7 @@ Panel {
           SwatchFrame {
             id: addTile
             width: parent.tileWidth; height: parent.tileHeight
-            label: "Save"
+            label: PebbleText.t("Save")
             dashed: true
             onClicked: root.startNaming()
             Text {
@@ -306,7 +307,7 @@ Panel {
                   required property var modelData
                   required property int index
                   width: strip.parent.tileWidth; height: strip.parent.tileHeight
-                  label: modelData.name
+                  label: PebbleText.preset(modelData)
                   selected: modelData.id === root.presetId
                   cursor: root.selectedRow === 1 && root.stripCursor === index
                   userMade: !modelData.builtin
@@ -337,7 +338,7 @@ Panel {
           Row {
             width: parent.width; spacing: Style.space(2)
             Repeater {
-              model: ["Windows", "Texture"]
+              model: [PebbleText.t("Windows"), PebbleText.t("Texture")]
               Button {
                 required property string modelData
                 required property int index
@@ -385,7 +386,7 @@ Panel {
             x: Style.space(2)
             width: parent.width - Style.space(4)
             elide: Text.ElideRight
-            text: root.message || (root.page === 0 ? "Opacity affects whole apps, text included. Right-click your own presets to rename or delete." : "Backdrop controls change what shows through the glass, not the text.")
+            text: root.message || (root.page === 0 ? PebbleText.t("Opacity affects whole apps, text included. Right-click your own presets to rename or delete.") : PebbleText.t("Backdrop controls change what shows through the glass, not the text."))
             color: root.alphaOf(root.fg, 0.6); font.family: root.family; font.pixelSize: Style.font.caption
           }
 
@@ -399,12 +400,12 @@ Panel {
             Text {
               width: parent.width - Style.space(14) - (updateBtn.visible ? updateBtn.width + Style.space(8) : 0) - saveBtn.width - Style.space(8)
               anchors.verticalCenter: parent.verticalCenter
-              text: root.activePreset ? "Unsaved changes" : "Custom look"
+              text: root.activePreset ? PebbleText.t("Unsaved changes") : PebbleText.t("Custom look")
               elide: Text.ElideRight
               color: root.fg; font.family: root.family; font.pixelSize: Style.font.body
             }
-            Pill { id: updateBtn; visible: !!root.activePreset && !root.activePreset.builtin; text: "Update"; onClicked: root.run(["update-preset", root.presetId]) }
-            Pill { id: saveBtn; text: "Save as new"; primary: true; cursor: root.selectedRow === 7; onClicked: root.startNaming() }
+            Pill { id: updateBtn; visible: !!root.activePreset && !root.activePreset.builtin; text: PebbleText.t("Update"); onClicked: root.run(["update-preset", root.presetId]) }
+            Pill { id: saveBtn; text: PebbleText.t("Save as new"); primary: true; cursor: root.selectedRow === 7; onClicked: root.startNaming() }
           }
 
           // name: field · Cancel · Save
@@ -418,7 +419,7 @@ Panel {
               width: parent.width - cancelBtn.width - confirmBtn.width - Style.space(12)
               height: Style.space(32)
               anchors.verticalCenter: parent.verticalCenter
-              placeholderText: root.renaming ? "New name" : "Name this look"
+              placeholderText: root.renaming ? PebbleText.t("New name") : PebbleText.t("Name this look")
               color: root.fg
               placeholderTextColor: root.alphaOf(root.fg, 0.45)
               selectionColor: root.alphaOf(root.accent, 0.4)
@@ -430,8 +431,8 @@ Panel {
               onAccepted: root.finishNaming(text)
               Keys.onEscapePressed: root.cancelNaming()
             }
-            Pill { id: cancelBtn; text: "Cancel"; onClicked: root.cancelNaming() }
-            Pill { id: confirmBtn; text: root.renaming ? "Rename" : "Save"; primary: true; onClicked: root.finishNaming(nameField.text) }
+            Pill { id: cancelBtn; text: PebbleText.t("Cancel"); onClicked: root.cancelNaming() }
+            Pill { id: confirmBtn; text: root.renaming ? PebbleText.t("Rename") : PebbleText.t("Save"); primary: true; onClicked: root.finishNaming(nameField.text) }
           }
 
           // manage (right-clicked user preset): name · Rename · Delete
@@ -447,8 +448,8 @@ Panel {
               elide: Text.ElideRight
               color: root.fg; font.family: root.family; font.pixelSize: Style.font.body; font.weight: Font.DemiBold
             }
-            Pill { id: renameBtn; text: "Rename"; onClicked: root.startRename() }
-            Pill { id: deleteBtn; text: "Delete"; danger: true; onClicked: { root.run(["delete-preset", root.manageId]); root.manageId = "" } }
+            Pill { id: renameBtn; text: PebbleText.t("Rename"); onClicked: root.startRename() }
+            Pill { id: deleteBtn; text: PebbleText.t("Delete"); danger: true; onClicked: { root.run(["delete-preset", root.manageId]); root.manageId = "" } }
             Pill { id: closeBtn; text: "✕"; onClicked: root.manageId = "" }
           }
         }
@@ -586,7 +587,7 @@ Panel {
       Text {
         id: valueText
         anchors.right: parent.right
-        text: root.fmt(sl.spec.key, sl.live) + (sl.changed ? "  · was " + root.fmt(sl.spec.key, sl.base) : "")
+        text: root.fmt(sl.spec.key, sl.live) + (sl.changed ? PebbleText.t("  · was ") + root.fmt(sl.spec.key, sl.base) : "")
         color: sl.changed ? root.accent : root.alphaOf(root.fg, 0.6)
         font.family: root.family; font.pixelSize: Style.font.body; font.weight: sl.changed ? Font.DemiBold : Font.Normal
       }

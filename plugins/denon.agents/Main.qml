@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -184,17 +185,17 @@ Item {
       waitForEnd: true
       onStreamFinished: {
         var reply = {}
-        try { reply = JSON.parse(text.trim() || "{}") } catch (e) { reply = { error: text.trim() || "no reply" } }
+        try { reply = JSON.parse(text.trim() || "{}") } catch (e) { reply = { error: text.trim() || PebbleText.t("no reply") } }
         var messages = {
-          reset: "Reset used · limits refilled",
-          success: "Reset used · limits refilled",
-          ok: "Reset used · limits refilled",
-          nothingToReset: "Nothing to reset yet · reset kept",
-          noCredit: "No banked resets left",
-          alreadyRedeemed: "Reset already used"
+          reset: PebbleText.t("Reset used · limits refilled"),
+          success: PebbleText.t("Reset used · limits refilled"),
+          ok: PebbleText.t("Reset used · limits refilled"),
+          nothingToReset: PebbleText.t("Nothing to reset yet · reset kept"),
+          noCredit: PebbleText.t("No banked resets left"),
+          alreadyRedeemed: PebbleText.t("Reset already used")
         }
-        if (reply.error) root.resetMessage = "Reset failed · " + reply.error
-        else root.resetMessage = messages[reply.outcome] || ("Reset: " + String(reply.outcome || "unknown") + (reply.reason ? " · " + reply.reason : ""))
+        if (reply.error) root.resetMessage = PebbleText.t("Reset failed · ") + reply.error
+        else root.resetMessage = messages[reply.outcome] || (PebbleText.t("Reset: ") + String(reply.outcome || "unknown") + (reply.reason ? " · " + reply.reason : ""))
       }
     }
     onExited: root.runUpdate("force", [root.resetProvider])
@@ -366,7 +367,7 @@ Item {
     onRunningChanged: root.updateSyncRunning()
     onExited: function(exitCode) {
       if (exitCode !== 0) {
-        if (root.syncConfigured()) root.syncStatusText = "Usage sync mkdir failed"
+        if (root.syncConfigured()) root.syncStatusText = PebbleText.t("Usage sync mkdir failed")
         root.finishSyncRun()
         return
       }
@@ -379,7 +380,7 @@ Item {
     running: false
     onRunningChanged: root.updateSyncRunning()
     onExited: function(exitCode) {
-      if (exitCode !== 0 && root.syncConfigured()) root.syncStatusText = "Usage sync scan failed"
+      if (exitCode !== 0 && root.syncConfigured()) root.syncStatusText = PebbleText.t("Usage sync scan failed")
       root.finishSyncRun()
     }
 
@@ -773,7 +774,7 @@ Item {
   // (`claude-opus-4-8`, `gpt-5.6-sol`). Rejoin the numeric run into one
   // version and title-case the words around it.
   function friendlyModelName(id) {
-    if (!id) return "Unknown"
+    if (!id) return PebbleText.t("Unknown")
     var name = String(id).replace(/^claude-/, "").replace(/-\d{8}$/, "")
     var parts = name.split("-")
     var words = []
@@ -792,6 +793,6 @@ Item {
       words.push(modelWordCase(part))
     }
     if (version.length > 0) words.push(version.join("."))
-    return words.length > 0 ? words.join(" ") : "Unknown"
+    return words.length > 0 ? words.join(" ") : PebbleText.t("Unknown")
   }
 }

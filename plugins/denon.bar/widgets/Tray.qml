@@ -1,3 +1,4 @@
+import "../i18n"
 import "../../denon.bar/panels" as Geometry
 import Quickshell
 import QtQuick
@@ -412,7 +413,7 @@ BarWidget {
       spacing: Style.space(8)
 
       Text {
-        text: "Tray icons"
+        text: PebbleText.t("Tray icons")
         color: root.foreground
         font.family: root.fontFamily
         font.pixelSize: Style.font.body
@@ -420,7 +421,7 @@ BarWidget {
       }
 
       Text {
-        text: "Pinned icons stay visible. Hidden icons never show."
+        text: PebbleText.t("Pinned icons stay visible. Hidden icons never show.")
         color: Qt.darker(root.foreground, 1.4)
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
@@ -430,7 +431,7 @@ BarWidget {
 
       Text {
         visible: root.allItems.length === 0
-        text: "No tray items reporting."
+        text: PebbleText.t("No tray items reporting.")
         color: Qt.darker(root.foreground, 1.5)
         font.family: root.fontFamily
         font.pixelSize: Style.font.bodySmall
@@ -454,7 +455,7 @@ BarWidget {
             if (tt) return tt
             var id = String(modelData.id || "")
             var slash = id.lastIndexOf("/")
-            return slash !== -1 ? id.substring(slash + 1) : (id || "Unknown")
+            return slash !== -1 ? id.substring(slash + 1) : (id || PebbleText.t("Unknown"))
           }
           readonly property bool isPinned: root.pinnedIds.indexOf(itemId) !== -1
           readonly property bool isHidden: root.hiddenIds.indexOf(itemId) !== -1
@@ -487,7 +488,7 @@ BarWidget {
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
             iconText: "\uf08d"
-            text: rowRoot.isPinned ? "Unpin" : "Pin"
+            text: rowRoot.isPinned ? PebbleText.t("Unpin") : PebbleText.t("Pin")
             foreground: root.foreground
             horizontalPadding: 8
             verticalPadding: 3
@@ -502,7 +503,7 @@ BarWidget {
             anchors.right: rowPinBtn.left
             anchors.rightMargin: Style.space(6)
             iconText: "\uf06e"
-            text: rowRoot.isHidden ? "Show" : "Hide"
+            text: rowRoot.isHidden ? PebbleText.t("Show") : PebbleText.t("Hide")
             foreground: root.foreground
             horizontalPadding: 8
             verticalPadding: 3

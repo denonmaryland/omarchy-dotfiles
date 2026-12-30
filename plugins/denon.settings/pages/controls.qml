@@ -5,7 +5,9 @@
 // order: 5
 // subtitle: Sound, brightness, connections and power.
 // keywords: quick controls, sound, audio, volume, mute, speakers, microphone, mixer, brightness, screen, display, connections, network, wifi, wi-fi, wi‑fi, ethernet, bluetooth, devices, battery, power, profile, system, processor, cpu, memory, ram, traffic
+import "../../denon.bar/i18n"
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import "../../denon.bar/panels" as Kit
 import ".." as Settings
@@ -49,13 +51,33 @@ Column {
     stderr: StdioCollector {}
     onExited: (code) => {
       if (code === 0 && page.host) page.host.close()
-      else page.error = "This drawer is unavailable in the current bar."
+      else page.error = PebbleText.t("This drawer is unavailable in the current bar.")
     }
   }
 
   Settings.PageHeader {
-    title: "Quick controls"
-    subtitle: "Sound, brightness, connections and power."
+    title: PebbleText.t("Quick controls")
+    subtitle: PebbleText.t("Sound, brightness, connections and power.")
+  }
+
+  Kit.SgGroup {
+    visible: PebbleText.canSwitch
+    width: parent.width
+    Kit.SgGroupRow {
+      title: PebbleText.t("Language")
+      subtitle: PebbleText.t("Desktop and new apps")
+      Kit.SgSegmented {
+        model: ["Italiano", "English"]
+        autoSelect: false
+        currentIndex: ["it", "en"].indexOf(PebbleText.language)
+        segmentWidth: 86
+        onActivated: (i) => {
+          if (i !== 0 && i !== 1) return
+          // The language command restarts the shell. Its process must outlive the panel.
+          Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/pebble-language", i === 0 ? "it" : "en"])
+        }
+      }
+    }
   }
 
   // The slider only emits moved for pointer or keyboard input. A new
@@ -161,14 +183,14 @@ Column {
     Level {
       width: (parent.width - parent.spacing) / 2
       height: parent.height
-      title: muted ? "Sound muted" : "Sound"
+      title: muted ? PebbleText.t("Sound muted") : PebbleText.t("Sound")
       icon: muted ? "mute" : "sound"
-      action: "Sound mixer"
+      action: PebbleText.t("Sound mixer")
       adjustable: page.hasVolume
       reading: adjustable ? page.audio.outputVolume * 100 : 0
       muted: adjustable && !!page.audio.outputMuted
       tool: adjustable && typeof page.audio.toggleOutputMute === "function" ? (muted ? "sound" : "mute") : ""
-      toolLabel: muted ? "Unmute output" : "Mute output"
+      toolLabel: muted ? PebbleText.t("Unmute output") : PebbleText.t("Mute output")
       onToolClicked: if (page.hasVolume) page.audio.toggleOutputMute()
       onAdjust: (amount) => { if (page.hasVolume) page.audio.setOutputVolume(amount / 100) }
       onOpenDrawer: page.drawer("omarchy.audio")
@@ -176,14 +198,14 @@ Column {
     Level {
       width: (parent.width - parent.spacing) / 2
       height: parent.height
-      title: "Brightness"
+      title: PebbleText.t("Brightness")
       icon: "sun"
-      action: "Display controls"
+      action: PebbleText.t("Display controls")
       adjustable: page.hasLight
       minimum: 1
       reading: adjustable ? page.display.brightnessPercent : 0
       tool: adjustable && typeof page.display.refresh === "function" ? "refresh" : ""
-      toolLabel: "Refresh brightness"
+      toolLabel: PebbleText.t("Refresh brightness")
       onToolClicked: if (page.hasLight) page.display.refresh()
       onAdjust: (amount) => { if (page.hasLight) page.display.previewBrightness(amount) }
       onOpenDrawer: page.drawer("omarchy.monitor")
@@ -207,22 +229,22 @@ Column {
   Column {
     width: parent.width
     spacing: 10
-    Kit.SgSectionHeader { width: parent.width; text: "Connections" }
+    Kit.SgSectionHeader { width: parent.width; text: PebbleText.t("Connections") }
     Kit.SgGroup {
       width: parent.width
       DrawerLink {
         icon: "wifi"
-        label: "Network"
-        value: !page.network ? "Wi-Fi and Ethernet" : page.network.kind === "wifi" ? "Wi-Fi connected"
-             : page.network.kind === "ethernet" ? "Ethernet connected" : "Disconnected"
+        label: PebbleText.t("Network")
+        value: !page.network ? PebbleText.t("Wi-Fi and Ethernet") : page.network.kind === "wifi" ? PebbleText.t("Wi-Fi connected")
+             : page.network.kind === "ethernet" ? PebbleText.t("Ethernet connected") : PebbleText.t("Disconnected")
         onClicked: page.drawer("omarchy.network")
       }
       Kit.SgSeparator { kind: "row" }
       DrawerLink {
         icon: "bluetooth"
         label: "Bluetooth"
-        value: !page.bluetooth ? "Pair devices" : !page.bluetooth.adapter ? "No adapter"
-             : page.bluetooth.adapter.enabled ? "On" : "Off"
+        value: !page.bluetooth ? PebbleText.t("Pair devices") : !page.bluetooth.adapter ? PebbleText.t("No adapter")
+             : page.bluetooth.adapter.enabled ? PebbleText.t("On") : PebbleText.t("Off")
         onClicked: page.drawer("omarchy.bluetooth")
       }
     }
@@ -231,31 +253,31 @@ Column {
   Column {
     width: parent.width
     spacing: 10
-    Kit.SgSectionHeader { width: parent.width; text: page.noBattery ? "System" : "Power and system" }
+    Kit.SgSectionHeader { width: parent.width; text: page.noBattery ? PebbleText.t("System") : PebbleText.t("Power and system") }
     Kit.SgGroup {
       width: parent.width
       DrawerLink {
         visible: !page.noBattery
         icon: "battery"
-        label: "Battery"
+        label: PebbleText.t("Battery")
         value: page.power && page.power.batteryPresent
-             ? Math.round(page.power.batteryFraction * 100) + "% · " + (page.power.chargingNow ? "Charging" : page.power.pluggedIn ? "Plugged in" : "On battery")
-             : "Power profiles"
+             ? Math.round(page.power.batteryFraction * 100) + "% · " + (page.power.chargingNow ? PebbleText.t("Charging") : page.power.pluggedIn ? PebbleText.t("Plugged in") : PebbleText.t("On battery"))
+             : PebbleText.t("Power profiles")
         onClicked: page.drawer("omarchy.power", "battery")
       }
       Kit.SgSeparator { visible: !page.noBattery; kind: "row" }
       DrawerLink {
         visible: !page.noBattery
         icon: "monitor"
-        label: "System activity"
-        value: "Processor, memory and traffic"
+        label: PebbleText.t("System activity")
+        value: PebbleText.t("Processor, memory and traffic")
         onClicked: page.drawer("omarchy.power", "system")
       }
       Kit.SgSeparator { visible: !page.noBattery; kind: "row" }
       DrawerLink {
         icon: "info"
-        label: "About"
-        value: "Hardware and updates"
+        label: PebbleText.t("About")
+        value: PebbleText.t("Hardware and updates")
         onClicked: if (page.host) page.host.open("about")
       }
     }

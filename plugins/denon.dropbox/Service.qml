@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -20,7 +21,7 @@ Item {
   property int _desired: -1
   readonly property bool active: _desired === -1 ? running : (_desired === 1)
   property bool refreshing: false
-  property string statusText: "Checking…"
+  property string statusText: PebbleText.t("Checking…")
   property string accountPath: ""
   property string plan: ""
   property double usedBytes: 0
@@ -68,7 +69,7 @@ Item {
   function applyStatus(raw) {
     var parsed = Model.parseStatus(raw)
     if (!parsed.ok) {
-      lastError = parsed.lastError || "Failed to read Dropbox status"
+      lastError = PebbleText.t(parsed.lastError) || PebbleText.t("Failed to read Dropbox status")
       return
     }
     installed = parsed.installed === true
@@ -76,7 +77,7 @@ Item {
     authenticated = parsed.authenticated === true
     // Reality caught up to the pending pause/resume — stop overriding.
     if (_desired !== -1 && running === (_desired === 1)) _desired = -1
-    statusText = String(parsed.statusText || (installed ? "Stopped" : "Not installed"))
+    statusText = String(PebbleText.t(parsed.statusText) || (installed ? PebbleText.t("Stopped") : PebbleText.t("Not installed")))
     accountPath = String(parsed.accountPath || "")
     plan = String(parsed.plan || "")
     usedBytes = Number(parsed.usedBytes || 0)
@@ -97,7 +98,7 @@ Item {
     _loginOutput = ""
     _loginError = ""
     _loginUrlOpened = false
-    actionStatus = "Starting Dropbox login…"
+    actionStatus = PebbleText.t("Starting Dropbox login…")
     loginProcess.command = ["dropbox-cli", "start"]
     loginProcess.running = true
   }
@@ -143,7 +144,7 @@ Item {
     if (match && match[0]) {
       _loginUrlOpened = true
       Qt.openUrlExternally(match[0])
-      actionStatus = "Opened Dropbox login"
+      actionStatus = PebbleText.t("Opened Dropbox login")
       actionStatusTimer.restart()
       return true
     }
@@ -228,7 +229,7 @@ Item {
       var stdout = String(statusStdout.text || root._statusOutput || "")
       var stderr = String(statusStderr.text || root._statusError || "")
       if (exitCode === 0) root.applyStatus(stdout)
-      else root.lastError = root.elideStatus(stderr || stdout || "Could not read Dropbox status")
+      else root.lastError = root.elideStatus(stderr || stdout || PebbleText.t("Could not read Dropbox status"))
     }
   }
 
@@ -242,7 +243,7 @@ Item {
       var combined = String(root._loginOutput || "") + "\n" + String(root._loginError || "")
       var opened = root.openAuthUrlFrom(combined)
       if (exitCode !== 0 && !opened) {
-        root.lastError = root.elideStatus(combined || "Dropbox login failed")
+        root.lastError = root.elideStatus(combined || PebbleText.t("Dropbox login failed"))
         root.actionStatus = root.lastError
       } else if (!opened) {
         root.actionStatus = ""
@@ -263,7 +264,7 @@ Item {
       var stderr = String(controlStderr.text || root._controlError || "")
       if (exitCode !== 0) {
         root._desired = -1
-        root.lastError = root.elideStatus(stderr || stdout || "Dropbox command failed")
+        root.lastError = root.elideStatus(stderr || stdout || PebbleText.t("Dropbox command failed"))
         root.actionStatus = root.lastError
       } else {
         root.lastError = ""

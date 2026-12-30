@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import "../denon.bar/panels" as Kit
@@ -223,7 +224,7 @@ Panel {
   readonly property bool hasOutput: !!(volumeSink && volumeSink.audio)
   readonly property bool hasInput: !!(source && source.audio)
   readonly property bool anyAudible: (hasOutput && !outputMuted) || (hasInput && !inputMuted)
-  readonly property string toggleHint: anyAudible ? "Mute" : "Unmute"
+  readonly property string toggleHint: anyAudible ? PebbleText.t("Mute") : PebbleText.t("Unmute")
 
   readonly property color hoverFill: bar
     ? Style.hoverFillFor(bar.foreground, Commons.Color.accent)
@@ -486,7 +487,7 @@ Panel {
   // panel's brightnessName ladder; bands are wide enough that small
   // tweaks don't rename the room you're in.
   function outputVolumeName(volume, muted) {
-    return Model.outputVolumeName(volume, muted)
+    return PebbleText.t(Model.outputVolumeName(volume, muted))
   }
 
   function setOutputVolume(v) {
@@ -779,8 +780,8 @@ Panel {
 
             Kit.SgCardHeader {
               width: parent.width
-              title: "Media"
-              meta: root.mediaPlaying ? "Playing" : "Paused"
+              title: PebbleText.t("Media")
+              meta: root.mediaPlaying ? PebbleText.t("Playing") : PebbleText.t("Paused")
             }
 
             Row {
@@ -820,7 +821,7 @@ Panel {
                 spacing: 1
                 Text {
                   width: parent.width
-                  text: root.mediaPlayer ? (root.mediaPlayer.trackTitle || root.mediaPlayer.identity || "Unknown track") : ""
+                  text: root.mediaPlayer ? (root.mediaPlayer.trackTitle || root.mediaPlayer.identity || PebbleText.t("Unknown track")) : ""
                   textFormat: Text.PlainText
                   elide: Text.ElideRight
                   color: Kit.SgTheme.text
@@ -830,7 +831,7 @@ Panel {
                 }
                 Text {
                   width: parent.width
-                  text: root.mediaPlayer && root.mediaPlayer.trackArtist ? root.mediaPlayer.trackArtist : "Unknown artist"
+                  text: root.mediaPlayer && root.mediaPlayer.trackArtist ? root.mediaPlayer.trackArtist : PebbleText.t("Unknown artist")
                   textFormat: Text.PlainText
                   elide: Text.ElideRight
                   color: Kit.SgTheme.muted
@@ -877,7 +878,7 @@ Panel {
                 anchors.verticalCenter: parent.verticalCenter
                 iconPath: "M19 6v12l-9-6zM6 6v12"
                 enabled: !!root.mediaPlayer && root.mediaPlayer.canGoPrevious
-                tip: "Previous"
+                tip: PebbleText.t("Previous")
                 onClicked: root.mediaPlayer.previous()
               }
               Rectangle {
@@ -912,13 +913,13 @@ Panel {
                   cursorShape: Qt.PointingHandCursor
                   onClicked: root.mediaPlayer.togglePlaying()
                 }
-                Kit.SgTooltip { text: root.mediaPlaying ? "Pause" : "Play"; visible: playMouse.containsMouse }
+                Kit.SgTooltip { text: root.mediaPlaying ? PebbleText.t("Pause") : PebbleText.t("Play"); visible: playMouse.containsMouse }
               }
               MediaGhostButton {
                 anchors.verticalCenter: parent.verticalCenter
                 iconPath: "M5 6v12l9-6zM18 6v12"
                 enabled: !!root.mediaPlayer && root.mediaPlayer.canGoNext
-                tip: "Next"
+                tip: PebbleText.t("Next")
                 onClicked: root.mediaPlayer.next()
               }
             }
@@ -987,7 +988,7 @@ Panel {
               spacing: Style.space(2)
 
               Text {
-                text: "Sound"
+                text: PebbleText.t("Sound")
                 color: root.bar.foreground
                 font.family: root.bar.fontFamily
                 font.pixelSize: Motion.SolidGlass.on ? Style.space(17) : Motion.PanelMotion.tide ? Style.space(20) : Style.font.title + 1
@@ -1028,7 +1029,7 @@ Panel {
 
               Text {
                 id: outputHeader
-                text: "Output"
+                text: PebbleText.t("Output")
                 color: Motion.PanelMotion.tide ? root.bar.foreground : Qt.rgba(root.bar.foreground.r, root.bar.foreground.g, root.bar.foreground.b, 0.72)
                 font.family: root.bar.fontFamily
                 font.pixelSize: Motion.PanelMotion.tide ? Style.space(14) : Style.font.bodySmall + 1
@@ -1112,7 +1113,7 @@ Panel {
                   spacing: Style.space(7)
                   Text { text: "󰕾"; color: Qt.rgba(root.bar.foreground.r, root.bar.foreground.g, root.bar.foreground.b, 0.7); font.family: Style.font.family; font.pixelSize: Style.font.bodySmall + 1; anchors.verticalCenter: parent.verticalCenter }
                   Text {
-                    text: root.sink ? root.nodeLabel(root.sink) : "No device"
+                    text: root.sink ? root.nodeLabel(root.sink) : PebbleText.t("No device")
                     width: Math.min(implicitWidth, outChip.parent.width * 0.62 - Style.space(60))
                     elide: Text.ElideRight
                     color: Qt.rgba(root.bar.foreground.r, root.bar.foreground.g, root.bar.foreground.b, 0.85)
@@ -1169,7 +1170,7 @@ Panel {
 
               Text {
                 id: microphoneHeader
-                text: "Microphone"
+                text: PebbleText.t("Microphone")
                 color: Motion.PanelMotion.tide ? root.bar.foreground : Qt.rgba(root.bar.foreground.r, root.bar.foreground.g, root.bar.foreground.b, 0.72)
                 font.family: root.bar.fontFamily
                 font.pixelSize: Motion.PanelMotion.tide ? Style.space(14) : Style.font.bodySmall + 1
@@ -1262,7 +1263,7 @@ Panel {
                   spacing: Style.space(7)
                   Text { text: "󰍬"; color: Qt.rgba(root.bar.foreground.r, root.bar.foreground.g, root.bar.foreground.b, 0.7); font.family: Style.font.family; font.pixelSize: Style.font.bodySmall + 1; anchors.verticalCenter: parent.verticalCenter }
                   Text {
-                    text: root.source ? root.nodeLabel(root.source) : "No device"
+                    text: root.source ? root.nodeLabel(root.source) : PebbleText.t("No device")
                     width: Math.min(implicitWidth, inChip.parent.width * 0.62 - Style.space(60))
                     elide: Text.ElideRight
                     color: Qt.rgba(root.bar.foreground.r, root.bar.foreground.g, root.bar.foreground.b, 0.85)
@@ -1281,7 +1282,7 @@ Panel {
                 spacing: Style.space(6)
                 Rectangle { width: Style.space(6); height: width; radius: width / 2; anchors.verticalCenter: parent.verticalCenter; color: root.inputMuted ? root.bar.urgent : (inputPeakMonitor.peak > 0.04 ? Commons.Color.accent : Qt.rgba(root.bar.foreground.r, root.bar.foreground.g, root.bar.foreground.b, 0.3)) }
                 Text {
-                  text: root.inputMuted ? "Muted" : (inputPeakMonitor.peak > 0.04 ? "Hearing you" : "Quiet")
+                  text: root.inputMuted ? PebbleText.t("Muted") : (inputPeakMonitor.peak > 0.04 ? PebbleText.t("Hearing you") : PebbleText.t("Quiet"))
                   color: Qt.rgba(root.bar.foreground.r, root.bar.foreground.g, root.bar.foreground.b, 0.55)
                   font.family: root.bar.fontFamily
                   font.pixelSize: Style.font.caption + 1
@@ -1314,7 +1315,7 @@ Panel {
             visible: root.displayAudioStreams.length > 0
 
             Motion.GlassSection {
-              text: Motion.PanelMotion.tide ? "Apps" : "APPS"
+              text: Motion.PanelMotion.tide ? PebbleText.t("Apps") : PebbleText.t("APPS")
               foreground: root.bar.foreground
               fontFamily: root.bar.fontFamily
             }

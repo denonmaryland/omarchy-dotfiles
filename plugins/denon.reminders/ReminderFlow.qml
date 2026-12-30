@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -79,7 +80,7 @@ Item {
   function submit() {
     var m = root.minutesValue
     if (m <= 0) {
-      root.minutesError = "Whole minutes, 1 or more"
+      root.minutesError = PebbleText.t("Whole minutes, 1 or more")
       minutesField.focusField()
       return
     }
@@ -92,7 +93,7 @@ Item {
 
   function fireTime(m) {
     if (m <= 0) return ""
-    return Qt.formatTime(new Date(root.now + m * 60000), Qt.locale().timeFormat(Locale.ShortFormat))
+    return new Date(root.now + m * 60000).toLocaleTimeString(PebbleText.locale, Locale.ShortFormat)
   }
 
   function remaining(r) {
@@ -190,7 +191,7 @@ Item {
           width: parent.width
           height: 22
           Text {
-            text: "New reminder"
+            text: PebbleText.t("New reminder")
             textFormat: Text.PlainText
             color: Kit.SgTheme.text
             font.family: Kit.SgTheme.font
@@ -203,7 +204,7 @@ Item {
             visible: root.reminders.length > 0
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: root.reminders.length + " active"
+            text: root.reminders.length + (root.reminders.length === 1 ? PebbleText.t("reminder.active", " active") : PebbleText.t(" active"))
             textFormat: Text.PlainText
             color: activeMouse.containsMouse ? Kit.SgTheme.text : Kit.SgTheme.faint
             font.family: Kit.SgTheme.mono
@@ -223,7 +224,7 @@ Item {
           width: parent.width
           spacing: 8
           Text {
-            text: "Remind me in"
+            text: PebbleText.t("Remind me in")
             textFormat: Text.PlainText
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.font
@@ -299,7 +300,7 @@ Item {
           width: parent.width
           spacing: 8
           Text {
-            text: "Message"
+            text: PebbleText.t("Message")
             textFormat: Text.PlainText
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.font
@@ -309,7 +310,7 @@ Item {
           Kit.SgTextField {
             id: messageField
             width: parent.width
-            placeholderText: "Optional"
+            placeholderText: PebbleText.t("Optional")
             maximumLength: 200
             onAccepted: root.submit()
             Keys.onEscapePressed: root.dismiss()
@@ -321,7 +322,7 @@ Item {
           height: 34
           Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.minutesValue > 0 ? "Fires at " + root.fireTime(root.minutesValue) : "Type the minutes"
+            text: root.minutesValue > 0 ? PebbleText.t("Fires at ") + root.fireTime(root.minutesValue) : PebbleText.t("Type the minutes")
             textFormat: Text.PlainText
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.font
@@ -330,8 +331,8 @@ Item {
           Row {
             anchors.right: parent.right
             spacing: 8
-            Kit.SgButton { text: "Cancel"; onClicked: root.dismiss() }
-            Kit.SgButton { kind: "primary"; text: "Set reminder"; enabled: root.minutesValue > 0; onClicked: root.submit() }
+            Kit.SgButton { text: PebbleText.t("Cancel"); onClicked: root.dismiss() }
+            Kit.SgButton { kind: "primary"; text: PebbleText.t("Set reminder"); enabled: root.minutesValue > 0; onClicked: root.submit() }
           }
         }
       }
@@ -364,7 +365,7 @@ Item {
           width: parent.width
           height: 22
           Text {
-            text: "Reminders"
+            text: PebbleText.t("Reminders")
             textFormat: Text.PlainText
             color: Kit.SgTheme.text
             font.family: Kit.SgTheme.font
@@ -375,7 +376,7 @@ Item {
           Text {
             anchors.right: parent.right
             anchors.verticalCenter: parent.verticalCenter
-            text: root.reminders.length + " active"
+            text: root.reminders.length + (root.reminders.length === 1 ? PebbleText.t("reminder.active", " active") : PebbleText.t(" active"))
             textFormat: Text.PlainText
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.mono
@@ -394,7 +395,7 @@ Item {
           Text {
             visible: root.reminders.length === 0
             anchors.centerIn: parent
-            text: "Nothing coming up"
+            text: PebbleText.t("Nothing coming up")
             textFormat: Text.PlainText
             color: Kit.SgTheme.muted
             font.family: Kit.SgTheme.font
@@ -463,7 +464,7 @@ Item {
                       cursorShape: Qt.PointingHandCursor
                       onClicked: root.removeOne(rrow.modelData)
                     }
-                    Kit.SgTooltip { text: "Remove"; visible: xMouse.containsMouse }
+                    Kit.SgTooltip { text: PebbleText.t("Remove"); visible: xMouse.containsMouse }
                   }
                 }
                 MouseArea { id: rowMouse; anchors.fill: parent; hoverEnabled: true; z: -1 }
@@ -485,7 +486,7 @@ Item {
           Text {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.reminders.length > 0
-            text: "Orange is under 5 minutes"
+            text: PebbleText.t("Orange is under 5 minutes")
             textFormat: Text.PlainText
             color: Kit.SgTheme.faint
             font.family: Kit.SgTheme.font
@@ -494,8 +495,8 @@ Item {
           Row {
             anchors.right: parent.right
             spacing: 8
-            Kit.SgButton { kind: "ghost"; small: true; text: "Clear all"; visible: root.reminders.length > 0; onClicked: root.clearAll() }
-            Kit.SgButton { small: true; icon: "plus"; text: "New"; onClicked: root.showView("new") }
+            Kit.SgButton { kind: "ghost"; small: true; text: PebbleText.t("Clear all"); visible: root.reminders.length > 0; onClicked: root.clearAll() }
+            Kit.SgButton { small: true; icon: "plus"; text: PebbleText.t("New"); onClicked: root.showView("new") }
           }
         }
       }

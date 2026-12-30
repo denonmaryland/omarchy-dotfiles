@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import "../denon.bar/panels" as Kit
@@ -45,7 +46,7 @@ Panel {
   function focusedSummary() {
     for (var i = 0; i < displays.length; i++) {
       var d = displays[i]
-      if (d && d.focused) return (/^eDP/.test(d.name) ? "Built-in" : d.name) + " · " + d.width + " × " + d.height
+      if (d && d.focused) return (/^eDP/.test(d.name) ? PebbleText.t("Built-in") : d.name) + " · " + d.width + " × " + d.height
     }
     return ""
   }
@@ -53,7 +54,7 @@ Panel {
     var s = Number(root.monitorScale) || 1
     for (var i = 0; i < displays.length; i++) {
       var d = displays[i]
-      if (d && d.focused) return "Looks like " + Math.round(d.width / s) + " × " + Math.round(d.height / s)
+      if (d && d.focused) return PebbleText.t("Looks like ") + Math.round(d.width / s) + " × " + Math.round(d.height / s)
     }
     return ""
   }
@@ -198,7 +199,7 @@ Panel {
   // span ~10–20 points so casual tweaks change the label, while small
   // nudges within one band don't.
   function brightnessName(percent) {
-    return Model.brightnessName(percent)
+    return PebbleText.t(Model.brightnessName(percent))
   }
 
   function updateDisplays(displaysJson) {
@@ -415,7 +416,7 @@ Panel {
           spacing: 4
           Kit.SgCardHeader {
             width: parent.width
-            title: "Display"
+            title: PebbleText.t("Display")
             meta: root.brightnessAvailable ? Math.round(brightSlider.value) + "%" : ""
           }
           Text {
@@ -459,11 +460,11 @@ Panel {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - nightSwitch.width - 12
             spacing: 1
-            Text { text: "Night light"; color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
+            Text { text: PebbleText.t("Night light"); color: Kit.SgTheme.text; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
             Text {
               width: parent.width
               elide: Text.ElideRight
-              text: root.nightLightOn ? "On · " + (root.nightLightTemp || 4000) + " K" : "Off"
+              text: root.nightLightOn ? PebbleText.t("On · ") + (root.nightLightTemp || 4000) + " K" : PebbleText.t("Off")
               color: Kit.SgTheme.faint
               font.family: Kit.SgTheme.font
               font.pixelSize: 12
@@ -497,7 +498,7 @@ Panel {
           Text {
             x: 28
             anchors.verticalCenter: parent.verticalCenter
-            text: "Text size"
+            text: PebbleText.t("Text size")
             color: Kit.SgTheme.text
             font.family: Kit.SgTheme.font
             font.pixelSize: 13
@@ -524,7 +525,7 @@ Panel {
             width: parent.width
             height: 16
             Text {
-              text: "Scale" + (root.enabledDisplayCount > 1 && root.focusedMonitor ? " · " + root.focusedMonitor : "")
+              text: PebbleText.t("Scale") + (root.enabledDisplayCount > 1 && root.focusedMonitor ? " · " + root.focusedMonitor : "")
               color: Kit.SgTheme.muted
               font.family: Kit.SgTheme.font
               font.pixelSize: 12
@@ -564,8 +565,8 @@ Panel {
         Kit.SgMenuItem {
           x: -10
           width: parent.width + 20
-          text: "Display settings…"
-          shortcut: root.displays.length > 1 ? root.displays.length + " connected" : "Plug in a monitor"
+          text: PebbleText.t("Display settings…")
+          shortcut: root.displays.length > 1 ? root.displays.length + PebbleText.t(" connected") : PebbleText.t("Plug in a monitor")
           submenu: true
           hoverLook: root.cursorActive && root.focusSection === "arrange"
           onTriggered: root.openSettings()

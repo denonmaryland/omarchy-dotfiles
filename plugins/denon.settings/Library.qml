@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import Quickshell.Io
 import "../denon.bar/panels" as Kit
@@ -24,7 +25,7 @@ Column {
     stdout: StdioCollector {
       onStreamFinished: {
         try { library.catalog = JSON.parse(text) }
-        catch (e) { library.issue = "Could not read the local library." }
+        catch (e) { library.issue = PebbleText.t("Could not read the local library.") }
       }
     }
     stderr: StdioCollector {}
@@ -35,14 +36,14 @@ Column {
     stdout: StdioCollector {}
     stderr: StdioCollector {}
     onExited: (code) => {
-      if (code !== 0) library.issue = "Could not apply the selection."
+      if (code !== 0) library.issue = PebbleText.t("Could not apply the selection.")
       scan.running = true
     }
   }
 
   PageHeader {
-    title: library.backgrounds ? "Wallpaper" : "Theme"
-    subtitle: library.backgrounds ? "Choose a background for the current theme." : "Choose a palette from your installed themes."
+    title: library.backgrounds ? PebbleText.t("Wallpaper") : PebbleText.t("Theme")
+    subtitle: library.backgrounds ? PebbleText.t("Choose a background for the current theme.") : PebbleText.t("Choose a palette from your installed themes.")
   }
 
   Row {
@@ -53,12 +54,12 @@ Column {
       small: true
       width: parent.width - refresh.width - parent.spacing
       count: library.tiles.length
-      placeholderText: library.backgrounds ? "Find a background" : "Find a theme"
+      placeholderText: library.backgrounds ? PebbleText.t("Find a background") : PebbleText.t("Find a theme")
     }
     Kit.SgButton {
       id: refresh
       icon: "refresh"
-      text: "Refresh"
+      text: PebbleText.t("Refresh")
       small: true
       enabled: !scan.running && !applyChoice.running
       onClicked: { library.issue = ""; scan.running = true }
@@ -68,9 +69,9 @@ Column {
   Text {
     width: parent.width
     visible: text !== ""
-    text: library.issue || (applyChoice.running ? "Applying…" : scan.running ? "Loading…"
-          : library.tiles.length ? "" : filter.text.trim() ? "No matches."
-          : library.backgrounds ? "No local backgrounds for this theme." : "No installed themes found.")
+    text: library.issue || (applyChoice.running ? PebbleText.t("Applying…") : scan.running ? PebbleText.t("Loading…")
+          : library.tiles.length ? "" : filter.text.trim() ? PebbleText.t("No matches.")
+          : library.backgrounds ? PebbleText.t("No local backgrounds for this theme.") : PebbleText.t("No installed themes found."))
     font.family: Kit.SgTheme.font
     font.pixelSize: 13
     color: library.issue ? Kit.SgTheme.error : Kit.SgTheme.muted

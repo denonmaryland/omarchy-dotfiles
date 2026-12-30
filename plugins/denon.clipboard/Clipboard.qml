@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -132,8 +133,8 @@ Item {
   }
 
   function kindLabel(kind) {
-    return kind === "image" ? "Image" : kind === "file" ? "Files" : kind === "link" ? "Link"
-      : kind === "code" ? "Command" : "Text"
+    return kind === "image" ? PebbleText.t("Image") : kind === "file" ? PebbleText.t("Files") : kind === "link" ? PebbleText.t("Link")
+      : kind === "code" ? PebbleText.t("Command") : PebbleText.t("Text")
   }
 
   function ago(at) {
@@ -160,7 +161,7 @@ Item {
     rows.clear()
     for (var i = 0; i < list.length; i++) {
       var r = list[i]
-      var next = r.at >= today ? "Today" : "Earlier"
+      var next = r.at >= today ? PebbleText.t("Today") : PebbleText.t("Earlier")
       if (next !== section) {
         section = next
         var first = rows.count === 0
@@ -382,7 +383,7 @@ Item {
           Text {
             anchors.fill: parent
             visible: input.text === ""
-            text: "Search clipboard…"
+            text: PebbleText.t("Search clipboard…")
             color: Kit.SgTheme.disabled
             font: input.font
             elide: Text.ElideRight
@@ -601,7 +602,7 @@ Item {
           Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: root.history.length === 0 ? "Nothing copied yet" : "No matches"
+            text: root.history.length === 0 ? PebbleText.t("Nothing copied yet") : PebbleText.t("No matches")
             textFormat: Text.PlainText
             color: Kit.SgTheme.text
             font.family: Kit.SgTheme.font
@@ -611,7 +612,7 @@ Item {
           Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: root.history.length === 0 ? "Text and images you copy show up here." : "Nothing in the clipboard matches “" + root.filterText + "”."
+            text: root.history.length === 0 ? PebbleText.t("Text and images you copy show up here.") : PebbleText.t("Nothing in the clipboard matches “") + root.filterText + "”."
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             elide: Text.ElideRight
@@ -633,7 +634,7 @@ Item {
           x: 18
           anchors.verticalCenter: parent.verticalCenter
           anchors.verticalCenterOffset: 1
-          text: "Clipboard · " + root.history.length + (root.history.length === 1 ? " item" : " items")
+          text: PebbleText.t("Clipboard · ") + root.history.length + (root.history.length === 1 ? PebbleText.t(" item") : PebbleText.t(" items"))
           textFormat: Text.PlainText
           color: Kit.SgTheme.faint
           font.family: Kit.SgTheme.font
@@ -646,7 +647,7 @@ Item {
           anchors.verticalCenterOffset: 1
           spacing: 16
           Repeater {
-            model: ["↵ paste", "Super Ctrl V", "Del remove"]
+            model: [PebbleText.t("↵ paste"), "Super Ctrl V", PebbleText.t("Del remove")]
             Text {
               required property string modelData
               text: modelData
@@ -673,9 +674,9 @@ Item {
         width: implicitWidth
         height: implicitHeight
         icon: "trash"
-        title: "Clear clipboard history?"
-        text: "Removes all " + root.history.length + " items. What is on the clipboard now stays."
-        confirmText: "Clear history"
+        title: PebbleText.t("Clear clipboard history?")
+        text: PebbleText.t("Removes all ") + root.history.length + PebbleText.t(" items. What is on the clipboard now stays.")
+        confirmText: PebbleText.t("Clear history")
         destructive: true
         onAccepted: root.confirmClearHistory()
         onRejected: root.cancelClearHistory()

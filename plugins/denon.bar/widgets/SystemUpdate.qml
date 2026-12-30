@@ -1,3 +1,4 @@
+import "../i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -59,7 +60,7 @@ BarWidget {
     text: "\uf021"
     slotSize: Style.bar.statusSlot
     fontSize: Style.font.caption
-    tooltipText: "Desktop updates"
+    tooltipText: PebbleText.t("Desktop updates")
     onPressed: root.runUpdate()
   }
 }

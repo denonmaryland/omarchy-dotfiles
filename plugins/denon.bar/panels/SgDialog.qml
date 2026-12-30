@@ -1,3 +1,4 @@
+import "../i18n"
 import QtQuick
 import QtQuick.Controls
 
@@ -13,7 +14,7 @@ Popup {
   property string title: ""
   property string text: ""
   property string confirmText: "OK"
-  property string cancelText: "Cancel"
+  property string cancelText: PebbleText.t("Cancel")
   property bool destructive: false
   property string rememberText: ""
   readonly property bool remember: body.remember

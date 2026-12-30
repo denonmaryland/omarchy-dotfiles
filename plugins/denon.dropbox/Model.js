@@ -89,33 +89,35 @@ function formatPercent(value) {
   return number.toFixed(1).replace(/\.0$/, "") + "%"
 }
 
-function usageText(usedBytes, quotaBytes, quotaKnown) {
+function usageText(usedBytes, quotaBytes, quotaKnown, tr) {
+  var t = tr || function(s) { return s }
   if (quotaKnown && Number(quotaBytes || 0) > 0) {
-    return formatBytes(usedBytes) + " of " + formatBytes(quotaBytes)
+    return formatBytes(usedBytes) + t(" of ") + formatBytes(quotaBytes)
   }
   return formatBytes(usedBytes)
 }
 
-function relativeTime(timestampSec, nowMs) {
+function relativeTime(timestampSec, nowMs, tr) {
+  var t = tr || function(s) { return s }
   var ts = Number(timestampSec || 0)
-  if (!isFinite(ts) || ts <= 0) return "Unknown time"
+  if (!isFinite(ts) || ts <= 0) return t("Unknown time")
   var now = nowMs === undefined ? Date.now() : Number(nowMs)
   var diff = Math.max(0, Math.floor((now - ts * 1000) / 1000))
-  if (diff < 60) return "Just now"
+  if (diff < 60) return t("Just now")
   var minutes = Math.floor(diff / 60)
-  if (minutes < 60) return minutes + "m ago"
+  if (minutes < 60) return minutes + t("m ago")
   var hours = Math.floor(minutes / 60)
-  if (hours < 24) return hours + "h ago"
+  if (hours < 24) return hours + t("h ago")
   var days = Math.floor(hours / 24)
-  if (days < 30) return days + "d ago"
+  if (days < 30) return days + t("d ago")
   var months = Math.floor(days / 30)
-  if (months < 12) return months + "mo ago"
-  return Math.floor(days / 365) + "y ago"
+  if (months < 12) return months + t("mo ago")
+  return Math.floor(days / 365) + t("y ago")
 }
 
-function fileMeta(file, nowMs) {
+function fileMeta(file, nowMs, tr) {
   if (!file) return ""
-  var parts = [relativeTime(file.modifiedTs, nowMs)]
+  var parts = [relativeTime(file.modifiedTs, nowMs, tr)]
   var folder = String(file.folder || "")
   if (folder !== "") parts.push(folder)
   return parts.join(" · ")

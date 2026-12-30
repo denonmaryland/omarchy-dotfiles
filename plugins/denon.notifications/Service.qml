@@ -1,5 +1,6 @@
 // Notification service for the omarchy shell.
 
+import "../denon.bar/i18n"
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -965,7 +966,7 @@ Item {
         originalId: -1,
         app: "omarchy-action",
         appIcon: "",
-        summary: "No recent notifications",
+        summary: PebbleText.t("No recent notifications"),
         body: "",
         image: "",
         glyph: "󰂚",

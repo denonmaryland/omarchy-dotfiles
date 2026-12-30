@@ -1,3 +1,4 @@
+import "../i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
@@ -40,7 +41,7 @@ BarWidget {
     bar: root.bar
     text: root.muted ? "󰍭" : "󰍬"
     active: root.inUse
-    tooltipText: root.muted ? "Microphone muted" : (root.inUse ? "Microphone in use" : "Microphone live")
+    tooltipText: root.muted ? PebbleText.t("Microphone muted") : (root.inUse ? PebbleText.t("Microphone in use") : PebbleText.t("Microphone live"))
     onPressed: function(b) {
       if (b === Qt.MiddleButton) root.bar.run("omarchy-shell shell toggle omarchy.audio")
       else root.toggleMute()

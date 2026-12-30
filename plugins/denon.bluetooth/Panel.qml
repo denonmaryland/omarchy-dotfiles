@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import QtQuick
@@ -85,19 +86,19 @@ Panel {
 
   property int phraseIndex: 0
   readonly property var activePhrases: [
-    "Untangling wires",
-    "Streaming vikings",
-    "Pairing mysteries",
-    "Herding headsets",
-    "Taming radios",
-    "Summoning speakers",
-    "Wrangling codecs",
-    "Polishing packets"
+    PebbleText.t("Untangling wires"),
+    PebbleText.t("Streaming vikings"),
+    PebbleText.t("Pairing mysteries"),
+    PebbleText.t("Herding headsets"),
+    PebbleText.t("Taming radios"),
+    PebbleText.t("Summoning speakers"),
+    PebbleText.t("Wrangling codecs"),
+    PebbleText.t("Polishing packets")
   ]
   readonly property bool rotatingPhrases: adapter && adapter.enabled
   readonly property string heroStatusText: {
-    if (!adapter) return "No adapter"
-    if (!adapter.enabled) return "Turned Off"
+    if (!adapter) return PebbleText.t("No adapter")
+    if (!adapter.enabled) return PebbleText.t("Turned Off")
     return activePhrases[phraseIndex % activePhrases.length]
   }
 
@@ -122,7 +123,7 @@ Panel {
   // sits above the device sections so the adapter can be toggled by keyboard
   // even when it is off and no device rows exist.
   readonly property bool headerHasCursor: cursorActive && focusSection === "header"
-  readonly property string toggleHint: root.adapter && root.adapter.enabled ? "Turn Bluetooth off" : "Turn Bluetooth on"
+  readonly property string toggleHint: root.adapter && root.adapter.enabled ? PebbleText.t("Turn Bluetooth off") : PebbleText.t("Turn Bluetooth on")
 
   readonly property color hoverFill: bar
     ? Style.hoverFillFor(bar.foreground, Commons.Color.accent)
@@ -204,7 +205,7 @@ Panel {
     var rows = scrollRows
     if (index < 0 || index >= rows.length) return ""
     if (index > 0 && rows[index - 1].section === rows[index].section) return ""
-    return rows[index].section === "known" ? "Paired" : "Available"
+    return rows[index].section === "known" ? PebbleText.t("Paired") : PebbleText.t("Available")
   }
 
   function audioSinks() {
@@ -683,7 +684,7 @@ Panel {
         Kit.SgCardHeader {
           width: parent.width
           title: "Bluetooth"
-          meta: !root.adapter ? "" : root.adapter.enabled ? "On" : "Off"
+          meta: !root.adapter ? "" : root.adapter.enabled ? PebbleText.t("On") : PebbleText.t("Off")
           Kit.SgSwitch {
             id: powerSwitch
             visible: !!root.adapter
@@ -701,7 +702,7 @@ Panel {
           visible: root.connectedDevices.length > 0
           width: parent.width
           spacing: 2
-          SectionLabel { text: "Connected" }
+          SectionLabel { text: PebbleText.t("Connected") }
           Repeater {
             model: root.connectedRows
             DeviceRow {
@@ -767,7 +768,7 @@ Panel {
           visible: !root.adapter || !root.adapter.enabled
           x: 8
           width: parent.width - 16
-          text: !root.adapter ? "No Bluetooth adapter" : "Turn Bluetooth on to see your devices"
+          text: !root.adapter ? PebbleText.t("No Bluetooth adapter") : PebbleText.t("Turn Bluetooth on to see your devices")
           textFormat: Text.PlainText
           wrapMode: Text.WordWrap
           color: Kit.SgTheme.faint
@@ -785,8 +786,8 @@ Panel {
           FooterRow {
             width: parent.width
             iconPath: "M12 5v14M5 12h14"
-            label: "Pair new device"
-            tooltip: "Scan for devices nearby"
+            label: PebbleText.t("Pair new device")
+            tooltip: PebbleText.t("Scan for devices nearby")
             onClicked: {
               root.owesDiscoveryStop = true
               if (root.adapter && !root.adapter.discovering) root.adapter.discovering = true
@@ -796,9 +797,9 @@ Panel {
             width: parent.width
             iconPath: "M12 4a8 8 0 0 1 8 8"
             trackPath: "M4,12a8,8 0 1 0 16,0a8,8 0 1 0 -16,0"
-            label: root.adapter && root.adapter.discovering ? "Scanning for devices…" : "Not scanning"
+            label: root.adapter && root.adapter.discovering ? PebbleText.t("Scanning for devices…") : PebbleText.t("Not scanning")
             quiet: true
-            meta: root.discoveredDevices.length + " found"
+            meta: root.discoveredDevices.length + PebbleText.t(" found")
             interactive: false
           }
         }
@@ -822,9 +823,9 @@ Panel {
     readonly property string action: root.pendingAction(dev ? dev.address : "")
     readonly property string actionTooltip: {
       if (!dev) return ""
-      if (isConnected) return "Disconnect"
-      if (isDiscovered) return "Pair"
-      return "Connect"
+      if (isConnected) return PebbleText.t("Disconnect")
+      if (isDiscovered) return PebbleText.t("Pair")
+      return PebbleText.t("Connect")
     }
     readonly property bool rowSelected: root.cursorActive && root.focusSection === sectionName && root.selectedIndex === rowIndex
     readonly property bool hasCursor: rowSelected && !root.actionFocused
@@ -835,12 +836,12 @@ Panel {
 
     readonly property string statusText: {
       if (!dev) return ""
-      if (action === "forgetting") return "Forgetting…"
-      if (action === "disconnecting" || devState === 2) return "Disconnecting…"
-      if (isConnected) return dev.batteryAvailable ? "" : (sectionName === "connected" ? "" : "Connected")
-      if (action === "connecting" || devState === 3 || dev.pairing === true) return "Connecting…"
+      if (action === "forgetting") return PebbleText.t("Forgetting…")
+      if (action === "disconnecting" || devState === 2) return PebbleText.t("Disconnecting…")
+      if (isConnected) return dev.batteryAvailable ? "" : (sectionName === "connected" ? "" : PebbleText.t("Connected"))
+      if (action === "connecting" || devState === 3 || dev.pairing === true) return PebbleText.t("Connecting…")
       if (isDiscovered) return ""
-      return "Not connected"
+      return PebbleText.t("Not connected")
     }
 
     implicitHeight: 34
@@ -894,7 +895,7 @@ Panel {
       Text {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 16 - 10 - tail.width - 10
-        text: root.deviceLabel(row.dev) || "Device"
+        text: root.deviceLabel(row.dev) || PebbleText.t("Device")
         textFormat: Text.PlainText
         elide: Text.ElideRight
         color: row.armed || row.hot ? Kit.SgTheme.text : Kit.SgTheme.textSoft
@@ -959,7 +960,7 @@ Panel {
               if (dev) root.forgetDevice(dev)
             }
           }
-          Kit.SgTooltip { visible: forgetMouse.containsMouse; text: "Forget" }
+          Kit.SgTooltip { visible: forgetMouse.containsMouse; text: PebbleText.t("Forget") }
         }
       }
     }

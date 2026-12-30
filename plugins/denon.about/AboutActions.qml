@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import "../denon.bar/panels" as Kit
 
@@ -14,16 +15,16 @@ Row {
   Kit.SgButton {
     kind: "primary"
     enabled: !!root.about && root.about.updateState !== "checking"
-    text: !root.about ? "Check for updates"
-      : root.about.updateState === "checking" ? "Checking…"
-      : root.about.updateState === "available" ? "Update"
-      : "Check for updates"
+    text: !root.about ? PebbleText.t("Check for updates")
+      : root.about.updateState === "checking" ? PebbleText.t("Checking…")
+      : root.about.updateState === "available" ? PebbleText.t("Update")
+      : PebbleText.t("Check for updates")
     tooltip: root.about && root.about.updateState === "available" ? root.about.updateLine : ""
     onClicked: root.about.updateState === "available" ? root.about.runUpdate() : root.about.checkUpdates()
   }
   Kit.SgButton {
     kind: "secondary"
-    text: root.justCopied ? "Copied" : "Copy details"
+    text: root.justCopied ? PebbleText.t("Copied") : PebbleText.t("Copy details")
     enabled: !!root.about && root.about.loaded
     onClicked: root.about.copyDetails()
   }

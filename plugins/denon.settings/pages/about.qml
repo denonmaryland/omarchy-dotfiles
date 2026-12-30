@@ -5,6 +5,7 @@
 // order: 90
 // subtitle: Hardware, Omarchy version and available updates.
 // keywords: about, system, version, omarchy, machine, computer, hardware, processor, cpu, memory, ram, graphics, gpu, kernel, uptime, update, updates
+import "../../denon.bar/i18n"
 import QtQuick
 import "../../denon.bar/panels" as Kit
 import "../../denon.about" as About
@@ -18,8 +19,8 @@ Column {
   About.AboutData { id: facts }
 
   Settings.PageHeader {
-    title: "About"
-    subtitle: "Hardware, Omarchy version and available updates."
+    title: PebbleText.t("About")
+    subtitle: PebbleText.t("Hardware, Omarchy version and available updates.")
   }
 
   Column {

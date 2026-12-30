@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Motion
 import "../denon.bar/panels" as Kit
 import QtQuick
@@ -179,7 +180,7 @@ Panel {
     if ([179, 227, 230, 323, 326, 329, 332, 335, 338, 368, 371, 182, 185, 281, 284, 311, 314, 317, 320, 350, 362, 365, 374, 377].indexOf(c) >= 0) return "snow"
     return "rain"
   }
-  readonly property var kindWords: ({ sun: "Sunny", night: "Clear", partly: "Partly cloudy", cloud: "Cloudy", fog: "Fog", drizzle: "Drizzle", rain: "Rain", snow: "Snow", storm: "Storm" })
+  readonly property var kindWords: ({ sun: PebbleText.t("Sunny"), night: PebbleText.t("weather.clear", "Clear"), partly: PebbleText.t("Partly cloudy"), cloud: PebbleText.t("Cloudy"), fog: PebbleText.t("Fog"), drizzle: PebbleText.t("Drizzle"), rain: PebbleText.t("Rain"), snow: PebbleText.t("Snow"), storm: PebbleText.t("Storm") })
   readonly property var kindPaths: ({
     sun: "M8,12a4,4 0 1 0 8,0a4,4 0 1 0 -8,0M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4",
     night: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z",
@@ -211,7 +212,7 @@ Panel {
   // Now plus the next five hours, from Open-Meteo's hourly block.
   readonly property var hourlyStrip: {
     if (!current) return []
-    var out = [{ label: "Now", kind: currentKind, temp: reportTempNum + "°", now: true }]
+    var out = [{ label: PebbleText.t("Now"), kind: currentKind, temp: reportTempNum + "°", now: true }]
     var h = dailyForecastReport && dailyForecastReport.hourly ? dailyForecastReport.hourly : null
     if (!h || !h.time) {
       // No Open-Meteo hours (offline or slow): wttr's three-hourly steps.
@@ -224,7 +225,7 @@ Panel {
           var at = new Date(String(days[d].date) + "T" + ("0" + Math.floor(hhmm / 100)).slice(-2) + ":00:00")
           if (isNaN(at.getTime()) || at.getTime() <= nowMs) continue
           out.push({
-            label: Qt.formatTime(at, "h AP"),
+            label: Qt.formatTime(at, PebbleText.t("h AP")),
             kind: wttrKind(hrs[k].weatherCode),
             temp: String(useImperial ? hrs[k].tempF : hrs[k].tempC) + "°",
             now: false
@@ -238,7 +239,7 @@ Panel {
       if (c === null || c === undefined) continue
       var t = new Date(String(h.time[i]))
       out.push({
-        label: isNaN(t.getTime()) ? "" : Qt.formatTime(t, "h AP"),
+        label: isNaN(t.getTime()) ? "" : Qt.formatTime(t, PebbleText.t("h AP")),
         kind: omKind(h.weather_code ? h.weather_code[i] : 3, h.is_day ? Number(h.is_day[i]) === 0 : false),
         temp: Model.roundedTemp(useImperial ? Model.celsiusToFahrenheit(c) : c) + "°",
         now: false
@@ -248,7 +249,7 @@ Panel {
   }
   readonly property string currentWord: {
     if (!current) return ""
-    if (current.weatherDesc && current.weatherDesc[0] && !(current.openMeteoWeatherCode !== undefined && current.openMeteoWeatherCode !== null))
+    if (!PebbleText.italian && current.weatherDesc && current.weatherDesc[0] && !(current.openMeteoWeatherCode !== undefined && current.openMeteoWeatherCode !== null))
     {
       var w = String(current.weatherDesc[0].value || "").trim().toLowerCase()
       return w.charAt(0).toUpperCase() + w.slice(1)
@@ -384,7 +385,7 @@ Panel {
   function startGeocode() {
     geocodeActiveQuery = geocodePendingQuery
     geocodeProc.command = ["curl", "-fsS", "--max-time", "5",
-      "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(geocodeActiveQuery) + "&count=5&language=en&format=json"]
+      "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(geocodeActiveQuery) + (PebbleText.italian ? "&count=5&language=it&format=json" : "&count=5&language=en&format=json")]
     geocodeProc.running = true
   }
 
@@ -417,7 +418,7 @@ Panel {
   }
 
   function dayName(dateString) {
-    return Model.dayName(dateString, function(date) { return Qt.formatDate(date, "dddd") })
+    return Model.dayName(dateString, function(date) { return date.toLocaleDateString(PebbleText.locale, "dddd") })
   }
 
   // Bare degree value (no unit letter), used in the forecast row.
@@ -625,8 +626,8 @@ Panel {
         Kit.SgCardHeader {
           id: header
           width: parent.width
-          title: "Weather"
-          meta: root.editingLocation ? "" : (root.reportLocation || "Set a place")
+          title: PebbleText.t("Weather")
+          meta: root.editingLocation ? "" : (root.reportLocation || PebbleText.t("Set a place"))
         }
 
         // ---- Place editor: a search field and geocoded suggestions.
@@ -640,7 +641,7 @@ Panel {
             small: true
             icon: "search"
             enabled: !root.savingLocation
-            placeholderText: root.savingLocation ? "Loading…" : "Search city, empty for automatic"
+            placeholderText: root.savingLocation ? PebbleText.t("Loading…") : PebbleText.t("Search city, empty for automatic")
             onTextEdited: if (root.editingLocation && !root.savingLocation) geocodeDebounce.restart()
             onAccepted: root.commitLocation()
             Keys.onPressed: function(event) {
@@ -671,8 +672,8 @@ Panel {
           }
           Row {
             spacing: 8
-            Kit.SgButton { small: true; kind: "ghost"; text: "Automatic"; enabled: !root.savingLocation; onClicked: root.clearLocation() }
-            Kit.SgButton { small: true; kind: "ghost"; text: "Cancel"; onClicked: root.cancelEditingLocation() }
+            Kit.SgButton { small: true; kind: "ghost"; text: PebbleText.t("Automatic"); enabled: !root.savingLocation; onClicked: root.clearLocation() }
+            Kit.SgButton { small: true; kind: "ghost"; text: PebbleText.t("Cancel"); onClicked: root.cancelEditingLocation() }
           }
         }
 
@@ -685,8 +686,8 @@ Panel {
             anchors.verticalCenter: parent.verticalCenter
             value: root.current ? root.reportTempNum + "°" : "—"
             caption: root.current
-              ? (root.currentWord + (root.reportFeels ? " · feels like " + String(root.reportFeels).replace(/[CF]$/, "") : ""))
-              : "Fetching forecast…"
+              ? (root.currentWord + (root.reportFeels ? PebbleText.t(" · feels like ") + String(root.reportFeels).replace(/[CF]$/, "") : ""))
+              : PebbleText.t("Fetching forecast…")
           }
           Kit.SgIcon {
             visible: root.currentKind !== ""

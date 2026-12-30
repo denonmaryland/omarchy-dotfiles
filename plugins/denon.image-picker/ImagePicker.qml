@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -221,7 +222,7 @@ Item {
   }
 
   function meta(img) {
-    if (img.filePath === root.originalBackground && root.backgroundMode) return "Current"
+    if (img.filePath === root.originalBackground && root.backgroundMode) return PebbleText.t("Current")
     if (root.isVideo(img.filePath)) return "Video"
     var c = root.colors[img.thumbnailPath]
     return c && c.sd < 0.01 ? c.hex : ""
@@ -319,7 +320,7 @@ Item {
           Text {
             anchors.fill: parent
             visible: input.text === ""
-            text: root.backgroundMode ? "Search backgrounds…" : "Search images…"
+            text: root.backgroundMode ? PebbleText.t("Search backgrounds…") : PebbleText.t("Search images…")
             color: Kit.SgTheme.disabled
             font: input.font
             elide: Text.ElideRight
@@ -360,7 +361,7 @@ Item {
               id: countText
               anchors.centerIn: parent
               text: root.backgroundMode && root.themeName ? root.prettyTheme(root.themeName) + " · " + root.images.length
-                : root.images.length + (root.images.length === 1 ? " image" : " images")
+                : root.images.length + (root.images.length === 1 ? PebbleText.t(" image") : PebbleText.t(" images"))
               textFormat: Text.PlainText
               color: Kit.SgTheme.muted
               font.family: Kit.SgTheme.font
@@ -493,7 +494,7 @@ Item {
         Text {
           width: parent.width
           horizontalAlignment: Text.AlignHCenter
-          text: root.images.length === 0 ? "No pictures here yet" : "No matches"
+          text: root.images.length === 0 ? PebbleText.t("No pictures here yet") : PebbleText.t("No matches")
           textFormat: Text.PlainText
           color: Kit.SgTheme.text
           font.family: Kit.SgTheme.font
@@ -503,8 +504,8 @@ Item {
         Text {
           width: parent.width
           horizontalAlignment: Text.AlignHCenter
-          text: root.images.length === 0 ? "Add pictures to ~/.config/omarchy/backgrounds/<theme>, or find some in Theme Studio."
-            : "Nothing matches “" + root.filterText + "”."
+          text: root.images.length === 0 ? PebbleText.t("Add pictures to ~/.config/omarchy/backgrounds/<theme>, or find some in Theme Studio.")
+            : PebbleText.t("Nothing matches “") + root.filterText + "”."
           textFormat: Text.PlainText
           wrapMode: Text.WordWrap
           color: Kit.SgTheme.muted
@@ -523,7 +524,7 @@ Item {
           x: 18
           anchors.verticalCenter: parent.verticalCenter
           anchors.verticalCenterOffset: 1
-          text: root.backgroundMode ? "Previews on the desktop as you move" : ""
+          text: root.backgroundMode ? PebbleText.t("Previews on the desktop as you move") : ""
           textFormat: Text.PlainText
           color: Kit.SgTheme.faint
           font.family: Kit.SgTheme.font
@@ -536,7 +537,7 @@ Item {
           anchors.verticalCenterOffset: 1
           spacing: 16
           Repeater {
-            model: root.backgroundMode ? ["←→↑↓ move", "↵ set", "Super Ctrl Space next"] : ["←→↑↓ move", "↵ choose"]
+            model: root.backgroundMode ? [PebbleText.t("←→↑↓ move"), PebbleText.t("↵ set"), PebbleText.t("Super Ctrl Space next")] : [PebbleText.t("←→↑↓ move"), PebbleText.t("↵ choose")]
             Text {
               required property string modelData
               text: modelData

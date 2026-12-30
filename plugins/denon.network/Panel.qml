@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import QtQuick
@@ -71,10 +72,10 @@ Panel {
       if (s === WifiSecurityType.Wpa2Psk) return "WPA2"
       if (s === WifiSecurityType.WpaPsk) return "WPA"
       if (s === WifiSecurityType.Owe) return "OWE"
-      if (s === WifiSecurityType.Open) return "Open"
+      if (s === WifiSecurityType.Open) return PebbleText.t("network.open", "Open")
       if (s === WifiSecurityType.StaticWep || s === WifiSecurityType.DynamicWep) return "WEP"
     }
-    return qrSecurity === "nopass" ? "Open" : qrSecurity
+    return qrSecurity === "nopass" ? PebbleText.t("network.open", "Open") : qrSecurity
   }
 
   function openQr() {
@@ -140,11 +141,11 @@ Panel {
     }
     stderr: StdioCollector {
       waitForEnd: true
-      onStreamFinished: if (root.qrOpen && String(text || "").trim() !== "") root.qrError = "Could not make the code"
+      onStreamFinished: if (root.qrOpen && String(text || "").trim() !== "") root.qrError = PebbleText.t("Could not make the code")
     }
     onExited: function(exitCode) {
       root.qrLoading = false
-      if (root.qrOpen && (exitCode !== 0 || root.qrSize === 0) && root.qrError === "") root.qrError = "Could not make the code"
+      if (root.qrOpen && (exitCode !== 0 || root.qrSize === 0) && root.qrError === "") root.qrError = PebbleText.t("Could not make the code")
     }
   }
 
@@ -157,7 +158,7 @@ Panel {
     onExited: function(exitCode) {
       if (!root.qrOpen) { root.qrPassword = ""; return }
       if (exitCode === 0 && root.qrPassword !== "") root.qrPasswordVisible = true
-      else root.qrPasswordError = "Password not available"
+      else root.qrPasswordError = PebbleText.t("Password not available")
     }
   }
 
@@ -189,13 +190,13 @@ Panel {
   readonly property bool hasTransferStats: info.rx_bytes !== undefined
   property int connectionPhraseIndex: 0
   readonly property var connectionPhrases: [
-    "Wiring bits",
-    "Handling packets",
-    "Sorting frames",
-    "Hauling bytes",
-    "Routing crumbs",
-    "Counting collisions",
-    "Bending light",
+    PebbleText.t("Wiring bits"),
+    PebbleText.t("Handling packets"),
+    PebbleText.t("Sorting frames"),
+    PebbleText.t("Hauling bytes"),
+    PebbleText.t("Routing crumbs"),
+    PebbleText.t("Counting collisions"),
+    PebbleText.t("Bending light"),
   ]
   readonly property string connectionPhrase: connectionPhrases[connectionPhraseIndex % connectionPhrases.length]
   readonly property bool networkManagerAvailable: Networking.backend === NetworkBackendType.NetworkManager
@@ -219,8 +220,8 @@ Panel {
       var prev = nets[i]
       if (prev && !prev.connected && !!prev.known === !!net.known) return ""
     }
-    if (Motion.PanelMotion.tide) return net.known ? "Saved networks" : "Nearby"
-    return net.known ? "SAVED NETWORKS" : "NEARBY"
+    if (Motion.PanelMotion.tide) return net.known ? PebbleText.t("Saved networks") : PebbleText.t("Nearby")
+    return net.known ? PebbleText.t("SAVED NETWORKS") : PebbleText.t("NEARBY")
   }
   property bool scanning: false
   property bool wifiStationAvailable: false
@@ -288,7 +289,7 @@ Panel {
   readonly property bool qrHeaderHasCursor: cursorActive && focusSection === "header" && headerIndex === qrHeaderIndex
   readonly property bool speedHeaderHasCursor: cursorActive && focusSection === "header" && headerIndex === speedHeaderIndex
   readonly property bool toggleHeaderHasCursor: cursorActive && focusSection === "header" && headerIndex === toggleHeaderIndex
-  readonly property string toggleHint: Networking.wifiEnabled ? "Turn Wi-Fi off" : "Turn Wi-Fi on"
+  readonly property string toggleHint: Networking.wifiEnabled ? PebbleText.t("Turn Wi-Fi off") : PebbleText.t("Turn Wi-Fi on")
   readonly property var dnsProviders: ["DHCP", "Cloudflare", "Google", "Custom"]
   property int dnsIndex: 0
   // ["2.4", "5", ...], or empty when there is nothing to choose between.
@@ -310,7 +311,7 @@ Panel {
   // Under Automatic there is nothing to pick, so the pills collapse away and
   // the header states the live band instead.
   readonly property bool bandPillsVisible: canSelectBand && bandPinned
-  readonly property string bandSectionTitle: Model.bandSectionTitle(bandEffective, bandCurrent)
+  readonly property string bandSectionTitle: Model.bandSectionTitle(bandEffective, bandCurrent, PebbleText.t)
   readonly property bool bandBusy: pendingBand !== ""
   // The speed test needs an interface to test, so its hero action only
   // appears once there is one.
@@ -433,7 +434,7 @@ Panel {
   }
 
   function bandTooltip(band) {
-    return Model.bandTooltip(band)
+    return Model.bandTooltip(band, PebbleText.t)
   }
 
   // Single cursor model: exactly one highlighted spot across the whole
@@ -756,7 +757,7 @@ Panel {
   }
 
   function formatPingLatency(ms) {
-    return Model.formatPingLatency(ms, hasInternetPing)
+    return PebbleText.t(Model.formatPingLatency(ms, hasInternetPing))
   }
 
   function formatPacketLoss(percent) {
@@ -803,7 +804,7 @@ Panel {
   }
 
   function wifiSectionTitle(index) {
-    return Model.wifiSectionTitle(wifiNetworks, index)
+    return PebbleText.t(Model.wifiSectionTitle(wifiNetworks, index))
   }
 
   function wifiIconFor(strength) {
@@ -936,7 +937,7 @@ Panel {
   }
 
   function networkFailureReason(reason, needsCredentials) {
-    return Model.networkFailureReason(reason, needsCredentials, connectionFailReasons)
+    return PebbleText.t(Model.networkFailureReason(reason, needsCredentials, connectionFailReasons))
   }
 
   function shouldRepromptPassphrase(reason, needsCredentials) {
@@ -1105,9 +1106,9 @@ Panel {
     onTriggered: {
       if (!root.actionKind) return
       var reason
-      if (root.actionKind === "connect") reason = "Timed out connecting"
-      else if (root.actionKind === "disconnect") reason = "Timed out disconnecting"
-      else reason = "Timed out forgetting"
+      if (root.actionKind === "connect") reason = PebbleText.t("Timed out connecting")
+      else if (root.actionKind === "disconnect") reason = PebbleText.t("Timed out disconnecting")
+      else reason = PebbleText.t("Timed out forgetting")
       root.failureSsid = root.actionSsid
       root.failureReason = reason
       root.actionSsid = ""
@@ -1251,8 +1252,8 @@ Panel {
       Kit.SgCardHeader {
         visible: !root.detailsOpen && !root.qrOpen
         width: parent.width
-        title: root.info.type === "ethernet" && !root.wifiStationAvailable ? "Network" : "Wi-Fi"
-        meta: root.canToggleWifi ? (Networking.wifiEnabled ? "On" : "Off") : ""
+        title: root.info.type === "ethernet" && !root.wifiStationAvailable ? PebbleText.t("Network") : "Wi-Fi"
+        meta: root.canToggleWifi ? (Networking.wifiEnabled ? PebbleText.t("On") : PebbleText.t("Off")) : ""
         Kit.SgSwitch {
           id: listSwitch
           visible: root.canToggleWifi
@@ -1267,7 +1268,7 @@ Panel {
       Kit.SgCardHeader {
         visible: root.detailsOpen && !root.qrOpen
         width: parent.width
-        title: "Connection"
+        title: PebbleText.t("Connection")
         meta: root.info.type === "ethernet" ? "Ethernet" : "Wi-Fi"
         leading: BackButton { onClicked: root.detailsOpen = false }
       }
@@ -1279,13 +1280,13 @@ Panel {
         visible: !root.detailsOpen && !root.qrOpen && (!!root.info.iface || root.canDisconnect)
         width: parent.width
         spacing: 2
-        SectionLabel { text: "Connected" }
+        SectionLabel { text: PebbleText.t("Connected") }
         CardRow {
           id: connectedRow
           width: parent.width
           armed: true
-          label: root.info.type === "wifi" ? (root.info.ssid || "Wi-Fi") : root.info.type === "ethernet" ? "Ethernet" : (root.info.iface || "Connected")
-          tooltip: "Connection details"
+          label: root.info.type === "wifi" ? (root.info.ssid || "Wi-Fi") : root.info.type === "ethernet" ? "Ethernet" : (root.info.iface || PebbleText.t("Connected"))
+          tooltip: PebbleText.t("Connection details")
           onClicked: root.detailsOpen = true
           wifiLevel: root.connectedNet ? root.connectedNet.signal : 100
           ethernet: root.info.type === "ethernet"
@@ -1356,7 +1357,7 @@ Panel {
             id: qrAction
             visible: root.canShareWifi
             iconText: "󰐲"
-            tooltipText: "Show QR code"
+            tooltipText: PebbleText.t("Show QR code")
             foreground: root.bar.foreground
             fontFamily: root.bar.fontFamily
             iconSize: Style.font.subtitle * 1.5
@@ -1372,7 +1373,7 @@ Panel {
             id: speedAction
             visible: root.canRunSpeedTest
             iconText: "󰓅"
-            tooltipText: "Run a speed test"
+            tooltipText: PebbleText.t("Run a speed test")
             foreground: root.bar.foreground
             fontFamily: root.bar.fontFamily
             iconSize: Style.font.subtitle * 1.5
@@ -1421,7 +1422,7 @@ Panel {
             readonly property string title: {
               if (root.info.type === "wifi") return root.info.ssid || "Wi-Fi"
               if (root.info.type === "ethernet") return "Ethernet"
-              return root.info.iface || (root.kind === "disconnected" ? "Disconnected" : "No connection")
+              return root.info.iface || (root.kind === "disconnected" ? PebbleText.t("Disconnected") : PebbleText.t("No connection"))
             }
             readonly property string detail: root.headerDetail()
 
@@ -1439,12 +1440,12 @@ Panel {
             width: parent.width
             text: root.glassSentence((function() {
               if (root.info.type === "wifi") {
-                if (root.canDisconnect) return "Connected"
-                if (root.kind === "disconnected") return "NOT CONNECTED"
+                if (root.canDisconnect) return PebbleText.t("Connected")
+                if (root.kind === "disconnected") return PebbleText.t("NOT CONNECTED")
                 return ""
               }
-              if (root.info.type === "ethernet") return "Connected"
-              if (root.kind === "disconnected") return "NOT CONNECTED"
+              if (root.info.type === "ethernet") return PebbleText.t("Connected")
+              if (root.kind === "disconnected") return PebbleText.t("NOT CONNECTED")
               return ""
             })())
             visible: text !== ""
@@ -1482,33 +1483,33 @@ Panel {
             text: root.formatPingLatency(root.internetPingLatency)
             color: root.internetPingPacketLoss > 0 ? root.bar.urgent : root.bar.foreground
           }
-          InfoLabel { text: "Packet Loss" }
+          InfoLabel { text: PebbleText.t("Packet Loss") }
           DetailValue {
             text: root.formatPacketLoss(root.internetPingPacketLoss)
             color: root.internetPingPacketLoss > 0 ? root.bar.urgent : root.bar.foreground
           }
 
-          InfoLabel { text: "Receiving" }
+          InfoLabel { text: PebbleText.t("Receiving") }
           DetailValue { text: root.hasTransferStats ? root.formatRate(root.downloadRate) : "--" }
-          InfoLabel { text: "Sending" }
+          InfoLabel { text: PebbleText.t("Sending") }
           DetailValue { text: root.hasTransferStats ? root.formatRate(root.uploadRate) : "--" }
 
-          InfoLabel { text: "Downloaded" }
+          InfoLabel { text: PebbleText.t("Downloaded") }
           DetailValue { text: root.hasTransferStats ? root.formatBytes(parseFloat(root.info.rx_bytes || "0")) : "--" }
-          InfoLabel { text: "Uploaded" }
+          InfoLabel { text: PebbleText.t("Uploaded") }
           DetailValue { text: root.hasTransferStats ? root.formatBytes(parseFloat(root.info.tx_bytes || "0")) : "--" }
 
-          InfoLabel { text: "IP Address" }
+          InfoLabel { text: PebbleText.t("IP Address") }
           DetailValue {
             text: root.info.ip || "--"
             copyable: !!root.info.ip
-            tooltipText: "Copy IP"
+            tooltipText: PebbleText.t("Copy IP")
           }
           InfoLabel { text: "Gateway" }
           DetailValue {
             text: root.info.gateway || "--"
             copyable: !!root.info.gateway
-            tooltipText: "Copy gateway"
+            tooltipText: PebbleText.t("Copy gateway")
           }
         }
       }
@@ -1549,7 +1550,7 @@ Panel {
 
             Motion.GlassSection {
               id: bandAutoLabel
-              text: "AUTOMATIC"
+              text: PebbleText.t("AUTOMATIC")
               foreground: root.bar.foreground
               fontFamily: root.bar.fontFamily
               anchors.verticalCenter: parent.verticalCenter
@@ -1582,8 +1583,8 @@ Panel {
               PanelToolTip {
                 visible: bandAutoSwitch.containsMouse
                 text: root.bandPinned
-                  ? "Let Wi-Fi pick the band"
-                  : "Stay on " + root.bandLabel(root.bandCurrent)
+                  ? PebbleText.t("Let Wi-Fi pick the band")
+                  : PebbleText.t("Stay on ") + root.bandLabel(root.bandCurrent)
                 fontFamily: root.bar.fontFamily
               }
             }
@@ -1657,7 +1658,7 @@ Panel {
         spacing: Style.space(10)
 
         Motion.GlassSection {
-          text: "DNS PROVIDER"
+          text: PebbleText.t("DNS PROVIDER")
           foreground: root.bar.foreground
           fontFamily: root.bar.fontFamily
         }
@@ -1677,7 +1678,7 @@ Panel {
           DnsProviderPill {
             provider: "DHCP"
             index: 0
-            tooltipText: "Use DNS from DHCP"
+            tooltipText: PebbleText.t("Use DNS from DHCP")
             width: dnsRow.cellWidth
             onClicked: root.setDns(provider)
           }
@@ -1685,7 +1686,7 @@ Panel {
           DnsProviderPill {
             provider: "Cloudflare"
             index: 1
-            tooltipText: "Set DNS to Cloudflare"
+            tooltipText: PebbleText.t("Set DNS to Cloudflare")
             width: dnsRow.cellWidth
             onClicked: root.setDns(provider)
           }
@@ -1693,7 +1694,7 @@ Panel {
           DnsProviderPill {
             provider: "Google"
             index: 2
-            tooltipText: "Set DNS to Google"
+            tooltipText: PebbleText.t("Set DNS to Google")
             width: dnsRow.cellWidth
             onClicked: root.setDns(provider)
           }
@@ -1701,7 +1702,7 @@ Panel {
           DnsProviderPill {
             provider: "Custom"
             index: 3
-            tooltipText: "Set custom DNS servers"
+            tooltipText: PebbleText.t("Set custom DNS servers")
             width: dnsRow.cellWidth
             onClicked: root.setDns(provider)
           }
@@ -1718,15 +1719,15 @@ Panel {
         readonly property int count: (root.canShareWifi ? 1 : 0) + (root.canRunSpeedTest ? 1 : 0) + (root.connectedNet ? 1 : 0)
         readonly property real cell: count > 0 ? (width - spacing * (count - 1)) / count : width
 
-        DetailAction { visible: root.canShareWifi; width: parent.cell; glyph: "󰐲"; label: "Share"; onClicked: root.openQr() }
-        DetailAction { visible: root.canRunSpeedTest; width: parent.cell; glyph: "󰓅"; label: "Speed test"; onClicked: root.summonSpeedTest() }
+        DetailAction { visible: root.canShareWifi; width: parent.cell; glyph: "󰐲"; label: PebbleText.t("Share"); onClicked: root.openQr() }
+        DetailAction { visible: root.canRunSpeedTest; width: parent.cell; glyph: "󰓅"; label: PebbleText.t("Speed test"); onClicked: root.summonSpeedTest() }
         DetailAction {
           id: forgetAction
           property bool armed: false
           visible: !!root.connectedNet
           width: parent.cell
           danger: true
-          label: armed ? "Confirm forget" : "Forget"
+          label: armed ? PebbleText.t("Confirm forget") : PebbleText.t("Forget")
           onClicked: {
             if (!armed) { armed = true; disarm.restart(); return }
             armed = false
@@ -1742,7 +1743,7 @@ Panel {
         visible: root.wifiStationAvailable && !root.detailsOpen && !root.qrOpen && Networking.wifiEnabled
         width: parent.width
         spacing: 2
-        SectionLabel { text: root.scanning && root.wifiNetworks.length === 0 ? "Scanning…" : "Other networks" }
+        SectionLabel { text: root.scanning && root.wifiNetworks.length === 0 ? PebbleText.t("Scanning…") : PebbleText.t("Other networks") }
 
         // Scrollable network list, capped so a busy neighbourhood doesn't push
         // the card off-screen. ListView keeps the keyboard row in view.
@@ -1788,7 +1789,7 @@ Panel {
         CardRow {
           width: parent.width
           iconPath: "M12 5v14M5 12h14"
-          label: "Other network…"
+          label: PebbleText.t("Other network…")
           onClicked: {
             root.close()
             Quickshell.execDetached(["omarchy-launch-floating-terminal-with-presentation", "denon-wifi-other"])
@@ -1798,7 +1799,7 @@ Panel {
           visible: root.canShareWifi
           width: parent.width
           iconPath: root.qrPath
-          label: "Share with QR"
+          label: PebbleText.t("Share with QR")
           chevron: true
           onClicked: root.openQr()
         }
@@ -1808,7 +1809,7 @@ Panel {
       Kit.SgCardHeader {
         visible: root.qrOpen
         width: parent.width
-        title: "Share Wi-Fi"
+        title: PebbleText.t("Share Wi-Fi")
         meta: root.qrSecurityLabel
         leading: BackButton { onClicked: root.closeQr() }
       }
@@ -1852,7 +1853,7 @@ Panel {
             width: parent.width - 30
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: root.qrLoading ? "Making the code…" : (root.qrError || "No code")
+            text: root.qrLoading ? PebbleText.t("Making the code…") : (root.qrError || PebbleText.t("No code"))
             textFormat: Text.PlainText
             color: "#5b5b5b"
             font.family: Kit.SgTheme.font
@@ -1876,7 +1877,7 @@ Panel {
           Text {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: "Scan with a phone camera to join"
+            text: PebbleText.t("Scan with a phone camera to join")
             textFormat: Text.PlainText
             color: Kit.SgTheme.muted
             font.family: Kit.SgTheme.font
@@ -1930,12 +1931,12 @@ Panel {
               cursorShape: Qt.PointingHandCursor
               onClicked: root.toggleQrPassword()
             }
-            Kit.SgTooltip { visible: eyeMouse.containsMouse; text: root.qrPasswordVisible ? "Hide password" : "Show password" }
+            Kit.SgTooltip { visible: eyeMouse.containsMouse; text: root.qrPasswordVisible ? PebbleText.t("Hide password") : PebbleText.t("Show password") }
           }
         }
         Kit.SgButton {
           id: copyBtn
-          text: root.qrCopied ? "Copied" : "Copy password"
+          text: root.qrCopied ? PebbleText.t("Copied") : PebbleText.t("Copy password")
           onClicked: root.copyQrPassword()
         }
       }
@@ -2003,7 +2004,7 @@ Panel {
     required property string provider
     required property int index
 
-    text: provider
+    text: provider === "Custom" ? PebbleText.t("Custom") : provider
     fontSize: Style.font.bodySmall
     foreground: root.bar.foreground
     fontFamily: root.bar.fontFamily
@@ -2084,11 +2085,11 @@ Panel {
 
     readonly property string statusText: {
       if (!net) return ""
-      if (isBusy && root.actionKind === "connect") return "Joining…"
-      if (isBusy && root.actionKind === "disconnect") return "Leaving…"
-      if (isBusy && root.actionKind === "forget") return "Forgetting…"
-      if (isFailed) return root.failureReason || "Failed"
-      if (isKnown) return "Saved"
+      if (isBusy && root.actionKind === "connect") return PebbleText.t("Joining…")
+      if (isBusy && root.actionKind === "disconnect") return PebbleText.t("Leaving…")
+      if (isBusy && root.actionKind === "forget") return PebbleText.t("Forgetting…")
+      if (isFailed) return root.failureReason || PebbleText.t("Failed")
+      if (isKnown) return PebbleText.t("Saved")
       return ""
     }
 
@@ -2138,7 +2139,7 @@ Panel {
       Text {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 16 - 10 - tail.width - 10
-        text: row.net ? (row.net.ssid || "Hidden network") : ""
+        text: row.net ? (row.net.ssid || PebbleText.t("Hidden network")) : ""
         textFormat: Text.PlainText
         elide: Text.ElideRight
         color: row.lifted ? Kit.SgTheme.text : Kit.SgTheme.textSoft
@@ -2191,7 +2192,7 @@ Panel {
             onContainsMouseChanged: if (containsMouse) { root.focusSection = "wifi"; root.selectedIndex = row.index; root.wifiActionFocused = true }
             onClicked: if (row.net) root.forget(row.net)
           }
-          Kit.SgTooltip { visible: rightMouse.containsMouse; text: "Forget network" }
+          Kit.SgTooltip { visible: rightMouse.containsMouse; text: PebbleText.t("Forget network") }
         }
       }
     }
@@ -2220,7 +2221,7 @@ Panel {
         visible: row.isEnterprise && !row.isBusy && !row.isFailed
         width: parent.width
         small: true
-        placeholderText: "Identity (user@domain)"
+        placeholderText: PebbleText.t("Identity (user@domain)")
         text: row.isPasswordOpen ? root.identityText : ""
         onAccepted: pwField.focusField()
         onTextEdited: if (row.isPasswordOpen && text !== root.identityText) root.identityText = text
@@ -2249,7 +2250,7 @@ Panel {
           id: joinBtn
           kind: "primary"
           small: true
-          text: "Join"
+          text: PebbleText.t("Join")
           enabled: !!row.net && pwField.text.length > 0 && (!row.isEnterprise || idField.text.length > 0)
           onClicked: row.submitCredentials()
         }
@@ -2258,7 +2259,7 @@ Panel {
         visible: row.isBusy || row.isFailed
         height: 30
         verticalAlignment: Text.AlignVCenter
-        text: row.isFailed ? "Wrong password" : "Joining…"
+        text: row.isFailed ? PebbleText.t("Wrong password") : PebbleText.t("Joining…")
         textFormat: Text.PlainText
         color: row.isFailed ? Kit.SgTheme.danger : Kit.SgTheme.muted
         font.family: Kit.SgTheme.font
@@ -2400,7 +2401,7 @@ Panel {
   }
   component DetailValue: InfoValue {
     property bool copyable: false
-    property string tooltipText: "Copy to clipboard"
+    property string tooltipText: PebbleText.t("Copy to clipboard")
 
     Layout.fillWidth: true
     horizontalAlignment: Text.AlignRight

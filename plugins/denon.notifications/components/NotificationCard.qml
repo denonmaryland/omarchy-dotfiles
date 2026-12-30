@@ -1,3 +1,4 @@
+import "../../denon.bar/i18n"
 import "../../denon.bar/panels" as Geometry
 // User-owned notification surface, shared by live toasts and history replays.
 // Solid Glass toast (Paper page 1 "H · Toasts and volume display" and page 5
@@ -72,7 +73,7 @@ Item {
     var age = timestamp > 0 ? Date.now() - timestamp : 0
     if (age < 60000) return "now"
     if (age < 3600000) return Math.floor(age / 60000) + "m"
-    return Qt.formatDateTime(new Date(timestamp), "h:mm AP")
+    return Qt.formatDateTime(new Date(timestamp), PebbleText.t("h:mm AP"))
   }
 
   readonly property int padX: 16

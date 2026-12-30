@@ -28,14 +28,30 @@
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, "omarchy-shell shell toggle omarchy.emojis")
 
+-- Pebble: the menu follows the live Omarchy language. Hyprland reads its
+-- binding descriptions at configuration load.
+local configDir = os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config"
+local pebbleLang = io.open(os.getenv("OMARCHY_LANGUAGE_FILE") or configDir .. "/omarchy/language", "r")
+local pebbleIT = pebbleLang and pebbleLang:read("*l") == "it"
+if pebbleLang then pebbleLang:close() end
+local omarchyDir = os.getenv("OMARCHY_PATH") or "/usr/share/omarchy"
+local registry = io.open(os.getenv("OMARCHY_LOCALES_JSON") or omarchyDir .. "/default/i18n/locales.json", "r")
+if registry then
+  local locales = registry:read("*a")
+  registry:close()
+  if locales:match('"it"%s*:') and locales:match('"en"%s*:') then
+    o.bind("SUPER + CTRL + ALT + L", "Lingua / Language", "omarchy-menu toggle pebble-language")
+  end
+end
+
 -- Swap fullscreen shortcuts; let the scrolling layout preserve window widths.
 hl.unbind("SUPER + F")
 hl.unbind("SUPER + ALT + F")
-o.bind("SUPER + F", "Toggle full-width window", hl.dsp.window.fullscreen({ mode = "maximized", layout_aware = true }))
-o.bind("SUPER + ALT + F", "Toggle fullscreen", hl.dsp.window.fullscreen({ mode = "fullscreen", layout_aware = true }))
+o.bind("SUPER + F", (pebbleIT and "Attiva o disattiva la larghezza piena" or "Toggle full-width window"), hl.dsp.window.fullscreen({ mode = "maximized", layout_aware = true }))
+o.bind("SUPER + ALT + F", (pebbleIT and "Attiva o disattiva lo schermo intero" or "Toggle fullscreen"), hl.dsp.window.fullscreen({ mode = "fullscreen", layout_aware = true }))
 -- Omarchy 4.5 binds this to "fullscreen desktop"; keep ours.
 hl.unbind("SUPER + CTRL + ALT + F")
-o.bind("SUPER + CTRL + ALT + F", "Toggle all windows full width", os.getenv("HOME") .. "/.local/bin/hypr-all-full-width")
+o.bind("SUPER + CTRL + ALT + F", (pebbleIT and "Larghezza piena per tutte le finestre" or "Toggle all windows full width"), os.getenv("HOME") .. "/.local/bin/hypr-all-full-width")
 
 -- Native window swaps exchange column widths and can break maximized restore
 -- sizes. Move the entire scrolling column, including its remembered width.
@@ -43,7 +59,7 @@ o.bind("SUPER + CTRL + ALT + F", "Toggle all windows full width", os.getenv("HOM
 for _, item in ipairs({ { "LEFT", "l" }, { "RIGHT", "r" } }) do
   local direction = item[2]
   hl.unbind("SUPER + SHIFT + " .. item[1])
-  o.bind("SUPER + SHIFT + " .. item[1], "Move column " .. item[1]:lower(), function()
+  o.bind("SUPER + SHIFT + " .. item[1], (pebbleIT and "Sposta colonna " .. (direction == "l" and "a sinistra" or "a destra") or "Move column " .. item[1]:lower()), function()
     local active = hl.get_active_window()
     if active and not active.floating and active.workspace
         and active.workspace.tiled_layout == "scrolling" then
@@ -63,7 +79,7 @@ for _, item in ipairs({
 }) do
   local direction = item[2]
   hl.unbind("SUPER + " .. item[1])
-  o.bind("SUPER + " .. item[1], "Focus window " .. item[1]:lower(), function()
+  o.bind("SUPER + " .. item[1], (pebbleIT and "Attiva finestra " .. (direction == "l" and "a sinistra" or "a destra") or "Focus window " .. item[1]:lower()), function()
     local active = hl.get_active_window()
     if active and not active.floating and active.workspace
         and active.workspace.tiled_layout == "scrolling" then
@@ -77,8 +93,8 @@ end
 -- Vertical navigation switches workspaces; horizontal navigation stays in the strip.
 hl.unbind("SUPER + UP")
 hl.unbind("SUPER + DOWN")
-o.bind("SUPER + UP", "Previous workspace", hl.dsp.focus({ workspace = "e-1" }))
-o.bind("SUPER + DOWN", "Next workspace", hl.dsp.focus({ workspace = "e+1" }))
+o.bind("SUPER + UP", (pebbleIT and "Spazio di lavoro precedente" or "Previous workspace"), hl.dsp.focus({ workspace = "e-1" }))
+o.bind("SUPER + DOWN", (pebbleIT and "Spazio di lavoro successivo" or "Next workspace"), hl.dsp.focus({ workspace = "e+1" }))
 
 -- Screenshot shortcuts; keep the default Super+Shift+3/4 workspace moves.
 -- Snip replaces the screenshot shelf. Skipped when Snip is not installed.
@@ -90,12 +106,12 @@ dofile("/usr/share/snip/hypr/snip.lua")
 hl.unbind("SUPER + CTRL + code:12")
 hl.unbind("SUPER + CTRL + code:13")
 hl.unbind("SUPER + CTRL + SHIFT + S")
-o.bind("SUPER + CTRL + code:12", "Snip: Capture fullscreen", hl.dsp.global("snip:fullscreen"))
-o.bind("SUPER + CTRL + code:13", "Snip: Capture area", hl.dsp.global("snip:area"))
-o.bind("SUPER + CTRL + SHIFT + S", "Snip: Open capture history", hl.dsp.global("snip:history"))
+o.bind("SUPER + CTRL + code:12", (pebbleIT and "Snip · acquisisci schermo" or "Snip: Capture fullscreen"), hl.dsp.global("snip:fullscreen"))
+o.bind("SUPER + CTRL + code:13", (pebbleIT and "Snip · acquisisci area" or "Snip: Capture area"), hl.dsp.global("snip:area"))
+o.bind("SUPER + CTRL + SHIFT + S", (pebbleIT and "Snip · apri cronologia" or "Snip: Open capture history"), hl.dsp.global("snip:history"))
 -- Replaces Omarchy screen recording; press again to stop in Snip.
 hl.unbind("ALT + PRINT")
-o.bind("ALT + PRINT", "Snip: Record screen", hl.dsp.global("snip:record"))
+o.bind("ALT + PRINT", (pebbleIT and "Snip · registra schermo" or "Snip: Record screen"), hl.dsp.global("snip:record"))
 end
 
 -- flea --default: begin. Written by `flea --default`; `flea --default off` removes the block whole.

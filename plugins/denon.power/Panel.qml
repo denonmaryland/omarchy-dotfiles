@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import "../denon.bar/panels" as Kit
@@ -61,7 +62,7 @@ Panel {
 
   function modeLabel() {
     var device = UPower.displayDevice
-    return Model.modeLabel(device, root.discharging, upowerStates())
+    return PebbleText.t(Model.modeLabel(device, root.discharging, upowerStates()))
   }
 
   function profileIcon(name) {
@@ -118,49 +119,49 @@ Panel {
   }
 
   function chargeLine() {
-    var bits = ["Plugged in"]
-    if (root.chargeThresholdActive) bits.push("holding at limit")
-    else if (root.batteryFull) bits.push("fully charged")
+    var bits = [PebbleText.t("Plugged in")]
+    if (root.chargeThresholdActive) bits.push(PebbleText.t("holding at limit"))
+    else if (root.batteryFull) bits.push(PebbleText.t("fully charged"))
     else {
-      if (root.batteryInfo.time) bits.push("full in " + root.batteryInfo.time)
-      if (root.batteryInfo.rate) bits.push(root.batteryInfo.rate + " in")
+      if (root.batteryInfo.time) bits.push(PebbleText.t("full in ") + root.batteryInfo.time)
+      if (root.batteryInfo.rate) bits.push(root.batteryInfo.rate + PebbleText.t(" in"))
     }
     return bits.join(" · ")
   }
 
   function floodSubline() {
     if (!root.pluggedIn) {
-      var left = root.batteryInfo.time ? root.batteryInfo.time + " left" : ""
-      return root.lowBattery ? (left ? left + " · plug in soon" : "Plug in soon") : left
+      var left = root.batteryInfo.time ? root.batteryInfo.time + PebbleText.t(" left") : ""
+      return root.lowBattery ? (left ? left + PebbleText.t(" · plug in soon") : PebbleText.t("Plug in soon")) : left
     }
-    if (root.chargeThresholdActive) return root.batteryInfo.threshold ? "limit " + root.batteryInfo.threshold : ""
-    if (root.batteryFull) return "Fully charged"
-    return root.batteryInfo.time ? "Full in " + root.batteryInfo.time : ""
+    if (root.chargeThresholdActive) return root.batteryInfo.threshold ? PebbleText.t("limit ") + root.batteryInfo.threshold : ""
+    if (root.batteryFull) return PebbleText.t("Fully charged")
+    return root.batteryInfo.time ? PebbleText.t("Full in ") + root.batteryInfo.time : ""
   }
 
   // Cute agent-flavored phrases shown in the hero status line, rotated on a
   // timer so the panel feels alive when current is flowing (either direction).
   readonly property var chargingPhrases: [
-    "Pumping power",
-    "Injecting electrons",
-    "Pouring juice",
-    "Amassing watts",
-    "Hoarding joules",
-    "Sucking volts",
-    "Topping reserves",
-    "Soaking amps",
-    "Inhaling kilowatts"
+    PebbleText.t("Pumping power"),
+    PebbleText.t("Injecting electrons"),
+    PebbleText.t("Pouring juice"),
+    PebbleText.t("Amassing watts"),
+    PebbleText.t("Hoarding joules"),
+    PebbleText.t("Sucking volts"),
+    PebbleText.t("Topping reserves"),
+    PebbleText.t("Soaking amps"),
+    PebbleText.t("Inhaling kilowatts")
   ]
   readonly property var onBatteryPhrases: [
-    "Slurping power",
-    "Spending joules",
-    "Draining watts",
-    "Burning electrons",
-    "Sipping juice",
-    "Spending coulombs",
-    "Bleeding amps",
-    "Guzzling volts",
-    "Munching reserves"
+    PebbleText.t("Slurping power"),
+    PebbleText.t("Spending joules"),
+    PebbleText.t("Draining watts"),
+    PebbleText.t("Burning electrons"),
+    PebbleText.t("Sipping juice"),
+    PebbleText.t("Spending coulombs"),
+    PebbleText.t("Bleeding amps"),
+    PebbleText.t("Guzzling volts"),
+    PebbleText.t("Munching reserves")
   ]
   property int phraseIndex: 0
 
@@ -174,7 +175,7 @@ Panel {
   readonly property bool rotatingPhrases: activePhrases.length > 0
 
   readonly property string heroStatusText: {
-    if (fullyCharged) return "Fully charged"
+    if (fullyCharged) return PebbleText.t("Fully charged")
     if (rotatingPhrases) return activePhrases[phraseIndex % activePhrases.length]
     return modeLabel()
   }
@@ -305,7 +306,7 @@ Panel {
       ? capsuleMetrics.width + Style.space(26)
       : Style.bar.iconSlot * (root.showPercentage && !vertical ? 2 : 1)
     iconComponent: capsule ? chargeCapsule : null
-    tooltipText: (root.chargingNow ? "Charging · " : root.pluggedIn ? "Plugged in · " : "On battery · ") + Math.round(root.batteryFraction * 100) + "%"
+    tooltipText: (root.chargingNow ? PebbleText.t("Charging · ") : root.pluggedIn ? PebbleText.t("Plugged in · ") : PebbleText.t("On battery · ")) + Math.round(root.batteryFraction * 100) + "%"
     active: root.pluggedIn && !capsule
     useActiveColor: true
     activeColor: root.chargeColor
@@ -442,25 +443,25 @@ Panel {
   }
   function profileLabel(name) {
     var n = String(name)
-    if (n === "power-saver") return "Saver"
+    if (n === "power-saver") return PebbleText.t("Saver")
     return n.charAt(0).toUpperCase() + n.slice(1)
   }
   function spokenTime(t) {
     return String(t || "").replace(/(\d+)\s*h\b/, "$1 h").replace(/(\d+)\s*m\b/, "$1 min")
   }
   function batteryMeta() {
-    if (root.chargeThresholdActive) return "Holding at limit"
-    if (root.batteryFull && root.pluggedIn) return "Fully charged"
-    if (root.chargingNow) return "Charging"
-    if (root.pluggedIn) return "Plugged in"
-    return "On battery"
+    if (root.chargeThresholdActive) return PebbleText.t("Holding at limit")
+    if (root.batteryFull && root.pluggedIn) return PebbleText.t("Fully charged")
+    if (root.chargingNow) return PebbleText.t("Charging")
+    if (root.pluggedIn) return PebbleText.t("Plugged in")
+    return PebbleText.t("On battery")
   }
   function batterySuffix() {
     var t = root.spokenTime(root.batteryInfo.time)
-    if (root.chargeThresholdActive) return root.batteryInfo.threshold ? "limit " + root.batteryInfo.threshold : ""
+    if (root.chargeThresholdActive) return root.batteryInfo.threshold ? PebbleText.t("limit ") + root.batteryInfo.threshold : ""
     if (root.batteryFull) return ""
     if (!t) return ""
-    return root.pluggedIn ? "full in " + t : t + " remaining"
+    return root.pluggedIn ? PebbleText.t("full in ") + t : t + PebbleText.t(" remaining")
   }
   function setBrightness(v) {
     root.brightness = Math.round(v)
@@ -475,8 +476,8 @@ Panel {
   function uptimeLine(raw) {
     var s = Math.floor(parseFloat(String(raw).split(" ")[0]) || 0)
     var d = Math.floor(s / 86400), h = Math.floor(s / 3600), m = Math.floor(s / 60)
-    var up = d >= 1 ? (d === 1 ? "Up 1 day" : "Up " + d + " days") : h >= 1 ? "Up " + h + " h" : "Up " + Math.max(1, m) + " min"
-    return root.batteryPresent ? up + " · battery " + Math.round(root.batteryFraction * 100) + "%" : up
+    var up = d >= 1 ? (d === 1 ? PebbleText.t("Up 1 day") : PebbleText.t("Up ") + d + PebbleText.t(" days")) : h >= 1 ? PebbleText.t("Up ") + h + " h" : PebbleText.t("Up ") + Math.max(1, m) + " min"
+    return root.batteryPresent ? up + PebbleText.t(" · battery ") + Math.round(root.batteryFraction * 100) + "%" : up
   }
   function menuAction(name) {
     if (name === "lock") { root.close(); runAction(["omarchy-system-lock"], "lock") }
@@ -624,7 +625,7 @@ Panel {
         width: parent.width
         spacing: 16
 
-        Kit.SgCardHeader { width: parent.width; title: "Battery"; meta: root.batteryMeta() }
+        Kit.SgCardHeader { width: parent.width; title: PebbleText.t("Battery"); meta: root.batteryMeta() }
 
         Column {
           width: parent.width
@@ -647,7 +648,7 @@ Panel {
           visible: root.profiles.length > 0
           width: parent.width
           spacing: 8
-          SectionLabel { text: "Power profile" }
+          SectionLabel { text: PebbleText.t("Power profile") }
           Kit.SgSegmented {
             width: parent.width
             segmentWidth: root.profiles.length > 0 ? Math.floor((width - 4 - 2 * (root.profiles.length - 1)) / root.profiles.length) : 84
@@ -667,7 +668,7 @@ Panel {
           Item {
             width: parent.width
             height: 16
-            SectionLabel { text: "Screen brightness" }
+            SectionLabel { text: PebbleText.t("Screen brightness") }
             Text {
               anchors.right: parent.right
               anchors.rightMargin: 8
@@ -708,23 +709,23 @@ Panel {
         Kit.SgSeparator {}
         Item { width: 1; height: 4 }
         Kit.SgMenuItem {
-          text: "Lock"; shortcut: "Super Ctrl L"; armed: root.menuCursor === 0
+          text: PebbleText.t("Lock"); shortcut: "Super Ctrl L"; armed: root.menuCursor === 0
           onTriggered: root.menuAction("lock")
         }
         Kit.SgMenuItem {
           visible: root.sleepAllowed
-          text: "Sleep"; armed: root.menuCursor === 1
+          text: PebbleText.t("Sleep"); armed: root.menuCursor === 1
           onTriggered: root.menuAction("sleep")
         }
         Item { width: 1; height: 4 }
         Kit.SgSeparator {}
         Item { width: 1; height: 4 }
         Kit.SgMenuItem {
-          text: "Restart"; armed: root.menuCursor === 2
+          text: PebbleText.t("Restart"); armed: root.menuCursor === 2
           onTriggered: root.menuAction("restart")
         }
         Kit.SgMenuItem {
-          text: "Shut down"; destructive: true; armed: root.menuCursor === 3
+          text: PebbleText.t("Shut down"); destructive: true; armed: root.menuCursor === 3
           onTriggered: root.menuAction("shutdown")
         }
       }
@@ -735,7 +736,7 @@ Panel {
         visible: root.face === "confirm"
         width: parent.width
         spacing: 18
-        readonly property string verb: root.confirmAction === "restart" ? "Restart" : "Shut down"
+        readonly property string verb: root.confirmAction === "restart" ? PebbleText.t("Restart") : PebbleText.t("Shut down")
         Kit.SgCountdownRing { value: root.confirmLeft; total: root.confirmTotal }
         Column {
           width: parent.width
@@ -756,7 +757,7 @@ Panel {
             wrapMode: Text.Wrap
             lineHeight: 19
             lineHeightMode: Text.FixedHeight
-            text: root.hostLabel + (root.confirmAction === "restart" ? " restarts" : " shuts down") + " in " + root.confirmLeft + (root.confirmLeft === 1 ? " second." : " seconds.") + " Open apps are closed first."
+            text: root.hostLabel + (root.confirmAction === "restart" ? PebbleText.t(" restarts") : PebbleText.t(" shuts down")) + PebbleText.t(" in ") + root.confirmLeft + (root.confirmLeft === 1 ? PebbleText.t(" second.") : PebbleText.t(" seconds.")) + PebbleText.t(" Open apps are closed first.")
             textFormat: Text.PlainText
             color: Kit.SgTheme.muted
             font.family: Kit.SgTheme.font
@@ -766,8 +767,8 @@ Panel {
         Row {
           anchors.right: parent.right
           spacing: 8
-          Kit.SgButton { kind: "secondary"; text: "Cancel"; onClicked: root.cancelConfirm() }
-          Kit.SgButton { kind: "primary"; text: confirmFace.verb + " now"; onClicked: root.confirmNow() }
+          Kit.SgButton { kind: "secondary"; text: PebbleText.t("Cancel"); onClicked: root.cancelConfirm() }
+          Kit.SgButton { kind: "primary"; text: confirmFace.verb + PebbleText.t(" now"); onClicked: root.confirmNow() }
         }
       }
 
@@ -779,14 +780,14 @@ Panel {
         spacing: 16
         readonly property var cores: String(root.sys.cores || "").split(",").filter(function(v) { return v !== "" }).map(Number)
 
-        Kit.SgCardHeader { width: parent.width; title: "System"; meta: root.sys.temp ? root.sys.temp + "°C" : "" }
+        Kit.SgCardHeader { width: parent.width; title: PebbleText.t("System"); meta: root.sys.temp ? root.sys.temp + "°C" : "" }
         Item {
           width: parent.width
           height: 56
           Kit.SgBigValue {
             anchors.bottom: parent.bottom
             width: parent.width - bars.width - 16
-            label: "Processor"
+            label: PebbleText.t("Processor")
             value: root.sys.cpu !== undefined ? root.sys.cpu + "%" : "–"
           }
           Row {
@@ -820,11 +821,11 @@ Panel {
           Item {
             width: parent.width
             height: 18
-            Text { anchors.verticalCenter: parent.verticalCenter; text: "Memory"; color: Kit.SgTheme.textSoft; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
+            Text { anchors.verticalCenter: parent.verticalCenter; text: PebbleText.t("Memory"); color: Kit.SgTheme.textSoft; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
             Text {
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
-              text: root.sys.memTotal ? root.sys.memUsed + " of " + root.sys.memTotal + " GB" : ""
+              text: root.sys.memTotal ? root.sys.memUsed + PebbleText.t(" of ") + root.sys.memTotal + " GB" : ""
               color: Kit.SgTheme.muted
               font.family: Kit.SgTheme.mono
               font.pixelSize: 12
@@ -837,7 +838,7 @@ Panel {
           width: parent.width
           spacing: 16
           Repeater {
-            model: [{ icon: "arrowDown", key: "down", label: "Down" }, { icon: "arrowUp", key: "up", label: "Up" }]
+            model: [{ icon: "arrowDown", key: "down", label: PebbleText.t("Down") }, { icon: "arrowUp", key: "up", label: PebbleText.t("Up") }]
             Row {
               required property var modelData
               width: (systemFace.width - 16) / 2

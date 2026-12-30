@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import "../denon.bar/panels" as Geometry
 import "../denon.bar/panels" as Motion
 import "../denon.bar/panels/RailPresets.js" as RailPresets
@@ -56,12 +57,12 @@ Panel {
     }
   }
   readonly property var pages: [
-    { id: "glass", label: "Glass", glyph: "󰂵" },
-    { id: "shape", label: "Shape", glyph: "󰕰" },
-    { id: "depth", label: "Depth", glyph: "󰆧" },
+    { id: "glass", label: PebbleText.t("Glass"), glyph: "󰂵" },
+    { id: "shape", label: PebbleText.t("Shape"), glyph: "󰕰" },
+    { id: "depth", label: PebbleText.t("Depth"), glyph: "󰆧" },
     { id: "tiles", label: "Tricky Tiles", glyph: "󰕮" },
-    { id: "display", label: "Display", glyph: "󰍹" },
-    { id: "rail", label: "Rail", glyph: "󰆾" }
+    { id: "display", label: PebbleText.t("Display"), glyph: "󰍹" },
+    { id: "rail", label: PebbleText.t("Rail"), glyph: "󰆾" }
   ].filter(function(p) { return p.id !== "tiles" || root.tilesAvailable })
   readonly property bool showGlass: page === "glass"
   readonly property bool showDepth: page === "depth"
@@ -84,8 +85,8 @@ Panel {
   readonly property var depthProf: depth.styles && depth.styles[depthRaised ? "raised" : "recessed"]
     ? (depth.styles[depthRaised ? "raised" : "recessed"][profile] || {}) : {}
   readonly property var depthLooks: depthRaised
-    ? [{ id: "soft", label: "Soft" }, { id: "pebble", label: "Pebble" }, { id: "lifted", label: "Lifted" }]
-    : [{ id: "subtle", label: "Subtle" }, { id: "carved", label: "Carved" }, { id: "deep", label: "Deep" }]
+    ? [{ id: "soft", label: PebbleText.t("Soft") }, { id: "pebble", label: "Pebble" }, { id: "lifted", label: PebbleText.t("Lifted") }]
+    : [{ id: "subtle", label: PebbleText.t("Subtle") }, { id: "carved", label: PebbleText.t("Carved") }, { id: "deep", label: PebbleText.t("Deep") }]
   readonly property var tilesOrder: ["spring", "glide", "snappy", "lively", "reduced"]
 
   onOpenedChanged: if (opened) refresh()
@@ -94,9 +95,9 @@ Panel {
   // ~/.config/omarchy/rail-motion.json, read live by denon.shell.
   readonly property string railPath: home + "/.config/omarchy/rail-motion.json"
   property var rail: RailPresets.resolve({})
-  readonly property var railPresetList: RailPresets.order.map(function(id) { return { id: id, label: RailPresets.presets[id].label } })
-  readonly property string railLabel: rail.preset === "custom" ? "Custom" : (RailPresets.presets[rail.preset] || { label: "Liquid" }).label
-  readonly property string railSub: rail.preset === "custom" ? "Your own mix" : (RailPresets.presets[rail.preset] || { sub: "" }).sub
+  readonly property var railPresetList: RailPresets.order.map(function(id) { return { id: id, label: PebbleText.t(RailPresets.presets[id].label) } })
+  readonly property string railLabel: rail.preset === "custom" ? PebbleText.t("Custom") : PebbleText.t((RailPresets.presets[rail.preset] || { label: "Liquid" }).label)
+  readonly property string railSub: rail.preset === "custom" ? PebbleText.t("Your own mix") : PebbleText.t((RailPresets.presets[rail.preset] || { sub: "" }).sub)
   FileView {
     path: root.railPath
     watchChanges: true
@@ -241,7 +242,7 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: "󰫢"
-    tooltipText: "Studio · Glass, Shape, Depth, Tricky Tiles, Display"
+    tooltipText: PebbleText.t("Studio · Glass, Shape, Depth, Tricky Tiles, Display")
     onPressed: if (!Motion.PanelMotion.commitHover(root)) root.toggle()
   }
 
@@ -466,7 +467,7 @@ Panel {
     focusTarget: keys
     padding: 0
     contentWidth: popup.fittedContentWidth(Style.space(620))
-    contentHeight: popup.fittedContentHeight(Math.max(nav.implicitHeight, detail.implicitHeight + Style.space(48)), Style.space(820))
+    contentHeight: popup.fittedContentHeight(Math.max(nav.implicitHeight + settingsButton.implicitHeight + Style.space(32), detail.implicitHeight + Style.space(48)), Style.space(820))
 
     PanelKeyCatcher {
       id: keys
@@ -493,33 +494,12 @@ Panel {
         leftPadding: Style.space(12)
         rightPadding: Style.space(12)
         spacing: Style.space(4)
-        Item {
-          width: nav.width - nav.leftPadding - nav.rightPadding
-          implicitHeight: Math.max(heading.implicitHeight, settingsButton.visible ? settingsButton.implicitHeight : 0) + Style.space(14)
-          Text {
-            id: heading
-            text: "Studio"
-            leftPadding: Style.space(10)
-            color: root.fg; font.family: root.family; font.pixelSize: Style.space(20); font.weight: Font.Light
-            renderType: Text.NativeRendering
-          }
-          Button {
-            id: settingsButton
-            anchors.right: parent.right
-            anchors.verticalCenter: heading.verticalCenter
-            text: "Settings ↗"
-            fontFamily: root.family
-            fontSize: Style.space(12)
-            foreground: root.accent
-            horizontalPadding: Style.space(5)
-            verticalPadding: Style.space(3)
-            radius: Geometry.DesktopShape.control(Style.space(8))
-            focusable: true
-            Accessible.role: Accessible.Button
-            Accessible.name: "Open Settings"
-            Accessible.onPressAction: clicked()
-            onClicked: root.openFull("denon.settings")
-          }
+        Text {
+          text: "Studio"
+          leftPadding: Style.space(10)
+          bottomPadding: Style.space(14)
+          color: root.fg; font.family: root.family; font.pixelSize: Style.space(20); font.weight: Font.Light
+          renderType: Text.NativeRendering
         }
         Repeater {
           model: root.pages
@@ -551,6 +531,24 @@ Panel {
           }
         }
       }
+      Button {
+        id: settingsButton
+        x: nav.leftPadding
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Style.space(16)
+        text: PebbleText.t("Settings ↗")
+        fontFamily: root.family
+        fontSize: Style.space(12)
+        foreground: root.accent
+        horizontalPadding: Style.space(10)
+        verticalPadding: Style.space(3)
+        radius: Geometry.DesktopShape.control(Style.space(8))
+        focusable: true
+        Accessible.role: Accessible.Button
+        Accessible.name: PebbleText.t("Open Settings")
+        Accessible.onPressAction: clicked()
+        onClicked: root.openFull("denon.settings")
+      }
       Rectangle { x: nav.width; width: 1; height: parent.height; color: root.hair }
 
       // ---- detail
@@ -577,12 +575,12 @@ Panel {
             width: parent.width
             spacing: Style.space(14)
             PageHead {
-              title: "Shape"
-              sub: "Window, rail, panel and control corners"
+              title: PebbleText.t("Shape")
+              sub: PebbleText.t("Window, rail, panel and control corners")
               hasSwitch: false
             }
             Geometry.SgButton {
-              text: "Open Shape settings"
+              text: PebbleText.t("Open Shape settings")
               onClicked: root.openSettings("windows/shape")
             }
           }
@@ -590,33 +588,33 @@ Panel {
           // ================= Glass
           PageHead {
             visible: root.showGlass
-            title: "Glass"
-            sub: root.glass.enabled === false ? "Off · windows are solid"
-              : (root.glassPresets.filter(function(p) { return p.id === root.glassPreset })[0] || { name: "Custom" }).name + " · applied"
+            title: PebbleText.t("Glass")
+            sub: root.glass.enabled === false ? PebbleText.t("Off · windows are solid")
+              : PebbleText.preset(root.glassPresets.filter(function(p) { return p.id === root.glassPreset })[0] || { name: PebbleText.t("Custom") }) + PebbleText.t(" · applied")
             on: root.glass.enabled !== false
             onToggled: function(next) { root.glassSet("enabled", next) }
           }
-          Section { visible: root.showGlass; text: "Presets" }
+          Section { visible: root.showGlass; text: PebbleText.t("Presets") }
           Chips {
             visible: root.showGlass
-            options: root.glassPresets.map(function(p) { return { id: p.id, label: p.name } })
+            options: root.glassPresets.map(function(p) { return { id: p.id, label: PebbleText.preset(p) } })
             current: root.glassPreset
             onPicked: function(id) { root.glassUsePreset(id) }
           }
-          Section { visible: root.showGlass; text: "Windows" }
-          Fader { visible: root.showGlass; label: "Focused apps"; from: 0.4; to: 1; value: Number(root.glass.active || 1); onCommitted: function(v) { root.glassSet("active", v.toFixed(2)) } }
-          Fader { visible: root.showGlass; label: "Unfocused apps"; from: 0.4; to: 1; value: Number(root.glass.inactive || 1); onCommitted: function(v) { root.glassSet("inactive", v.toFixed(2)) } }
-          Fader { visible: root.showGlass; label: "Focused browser"; from: 0.4; to: 1; value: Number(root.glass.browser_active || 1); onCommitted: function(v) { root.glassSet("browser_active", v.toFixed(2)) } }
-          Fader { visible: root.showGlass; label: "Unfocused browser"; from: 0.4; to: 1; value: Number(root.glass.browser_inactive || 1); onCommitted: function(v) { root.glassSet("browser_inactive", v.toFixed(2)) } }
-          Section { visible: root.showGlass; text: "Texture" }
-          Fader { visible: root.showGlass; label: "Blur"; from: 1; to: 12; step: 1; factor: 1; unit: "px"; tint: root.warm; value: Number(root.glass.size || 6); onCommitted: function(v) { root.glassSet("size", Math.round(v)) } }
-          Fader { visible: root.showGlass; label: "Vibrancy"; from: 0; to: 0.5; tint: root.warm; value: Number(root.glass.vibrancy || 0); onCommitted: function(v) { root.glassSet("vibrancy", v.toFixed(2)) } }
-          Fader { visible: root.showGlass; label: "Contrast"; from: 0.5; to: 1.5; factor: 1; decimals: 2; unit: "×"; tint: root.warm; value: Number(root.glass.contrast || 1); onCommitted: function(v) { root.glassSet("contrast", v.toFixed(2)) } }
-          Fader { visible: root.showGlass; label: "Brightness"; from: 0.6; to: 1.2; factor: 1; decimals: 2; unit: "×"; tint: root.warm; value: Number(root.glass.brightness || 1); onCommitted: function(v) { root.glassSet("brightness", v.toFixed(2)) } }
+          Section { visible: root.showGlass; text: PebbleText.t("Windows") }
+          Fader { visible: root.showGlass; label: PebbleText.t("Focused apps"); from: 0.4; to: 1; value: Number(root.glass.active || 1); onCommitted: function(v) { root.glassSet("active", v.toFixed(2)) } }
+          Fader { visible: root.showGlass; label: PebbleText.t("Unfocused apps"); from: 0.4; to: 1; value: Number(root.glass.inactive || 1); onCommitted: function(v) { root.glassSet("inactive", v.toFixed(2)) } }
+          Fader { visible: root.showGlass; label: PebbleText.t("Focused browser"); from: 0.4; to: 1; value: Number(root.glass.browser_active || 1); onCommitted: function(v) { root.glassSet("browser_active", v.toFixed(2)) } }
+          Fader { visible: root.showGlass; label: PebbleText.t("Unfocused browser"); from: 0.4; to: 1; value: Number(root.glass.browser_inactive || 1); onCommitted: function(v) { root.glassSet("browser_inactive", v.toFixed(2)) } }
+          Section { visible: root.showGlass; text: PebbleText.t("Texture") }
+          Fader { visible: root.showGlass; label: PebbleText.t("Blur"); from: 1; to: 12; step: 1; factor: 1; unit: "px"; tint: root.warm; value: Number(root.glass.size || 6); onCommitted: function(v) { root.glassSet("size", Math.round(v)) } }
+          Fader { visible: root.showGlass; label: PebbleText.t("Vibrancy"); from: 0; to: 0.5; tint: root.warm; value: Number(root.glass.vibrancy || 0); onCommitted: function(v) { root.glassSet("vibrancy", v.toFixed(2)) } }
+          Fader { visible: root.showGlass; label: PebbleText.t("Contrast"); from: 0.5; to: 1.5; factor: 1; decimals: 2; unit: "×"; tint: root.warm; value: Number(root.glass.contrast || 1); onCommitted: function(v) { root.glassSet("contrast", v.toFixed(2)) } }
+          Fader { visible: root.showGlass; label: PebbleText.t("Brightness"); from: 0.6; to: 1.2; factor: 1; decimals: 2; unit: "×"; tint: root.warm; value: Number(root.glass.brightness || 1); onCommitted: function(v) { root.glassSet("brightness", v.toFixed(2)) } }
           ToggleRow {
             visible: root.showGlass
-            label: "Keep light themes readable"
-            sub: "On light themes, windows stay nearly solid whatever the sliders say."
+            label: PebbleText.t("Keep light themes readable")
+            sub: PebbleText.t("On light themes, windows stay nearly solid whatever the sliders say.")
             on: root.glass.light_readable !== false
             onToggled: function(next) { root.glassSet("light_readable", next) }
           }
@@ -624,15 +622,15 @@ Panel {
           // ================= Depth
           PageHead {
             visible: root.showDepth
-            title: "Depth"
-            sub: root.depth.enabled === false ? "Off · windows sit flat" : root.depthRaised ? "Windows raised off the screen" : "Windows pressed into the screen"
+            title: PebbleText.t("Depth")
+            sub: root.depth.enabled === false ? PebbleText.t("Off · windows sit flat") : root.depthRaised ? PebbleText.t("Windows raised off the screen") : PebbleText.t("Windows pressed into the screen")
             on: root.depth.enabled !== false
             onToggled: function(next) { if (next) root.depthMode(root.depthRaised ? "raised" : "recessed"); else root.depthMode("flat") }
           }
           Choice {
             visible: root.showDepth
-            label: "Style"
-            options: [{ id: "recessed", label: "Recessed" }, { id: "raised", label: "Raised" }]
+            label: PebbleText.t("Style")
+            options: [{ id: "recessed", label: PebbleText.t("Recessed") }, { id: "raised", label: PebbleText.t("Raised") }]
             current: root.depthRaised ? "raised" : "recessed"
             onPicked: function(id) { root.depthMode(id) }
           }
@@ -682,7 +680,7 @@ Panel {
           }
           Fader {
             visible: root.showDepth
-            label: "Intensity"
+            label: PebbleText.t("Intensity")
             from: 0; to: 100; step: 1; factor: 1; unit: ""
             tint: root.warm
             enabledLook: root.depthProf.look !== "custom"
@@ -691,29 +689,29 @@ Panel {
           }
           Choice {
             visible: root.showDepth
-            label: "Tuning for"
-            options: [{ id: "light", label: "Light themes" }, { id: "dark", label: "Dark themes" }]
+            label: PebbleText.t("Tuning for")
+            options: [{ id: "light", label: PebbleText.t("Light themes") }, { id: "dark", label: PebbleText.t("Dark themes") }]
             current: root.profile
             onPicked: function(id) { root.depthProfile = id }
           }
-          Section { visible: root.showDepth; text: root.depthProf.look === "custom" ? "Details · custom" : "Details" }
-          Fader { visible: root.showDepth; label: root.depthRaised ? "Height" : "Depth"; value: Number(root.depthProf.win_depth || 0); onCommitted: function(v) { root.depthSet("win_depth", v.toFixed(2), true) } }
-          Fader { visible: root.showDepth; label: root.depthRaised ? "Shadow softness" : "Softness"; from: 2; to: 30; step: 1; factor: 1; unit: "px"; value: Number(root.depthProf.win_soft || 10); onCommitted: function(v) { root.depthSet("win_soft", Math.round(v), true) } }
-          Fader { visible: root.showDepth; label: "Light from above"; value: Number(root.depthProf.win_light || 0); onCommitted: function(v) { root.depthSet("win_light", v.toFixed(2), true) } }
-          Fader { visible: root.showDepth; label: root.depthRaised ? "Top sheen" : "Lower highlight"; value: Number(root.depthProf.win_lip || 0); onCommitted: function(v) { root.depthSet("win_lip", v.toFixed(2), true) } }
+          Section { visible: root.showDepth; text: root.depthProf.look === "custom" ? PebbleText.t("Details · custom") : PebbleText.t("Details") }
+          Fader { visible: root.showDepth; label: root.depthRaised ? PebbleText.t("Height") : PebbleText.t("Depth"); value: Number(root.depthProf.win_depth || 0); onCommitted: function(v) { root.depthSet("win_depth", v.toFixed(2), true) } }
+          Fader { visible: root.showDepth; label: root.depthRaised ? PebbleText.t("Shadow softness") : PebbleText.t("Softness"); from: 2; to: 30; step: 1; factor: 1; unit: "px"; value: Number(root.depthProf.win_soft || 10); onCommitted: function(v) { root.depthSet("win_soft", Math.round(v), true) } }
+          Fader { visible: root.showDepth; label: PebbleText.t("Light from above"); value: Number(root.depthProf.win_light || 0); onCommitted: function(v) { root.depthSet("win_light", v.toFixed(2), true) } }
+          Fader { visible: root.showDepth; label: root.depthRaised ? PebbleText.t("Top sheen") : PebbleText.t("Lower highlight"); value: Number(root.depthProf.win_lip || 0); onCommitted: function(v) { root.depthSet("win_lip", v.toFixed(2), true) } }
 
           // ================= Tricky Tiles
           PageHead {
             visible: root.page === "tiles"
             title: "Tricky Tiles"
-            sub: "Spring switching for windows and workspaces"
+            sub: PebbleText.t("Spring switching for windows and workspaces")
             on: root.tiles.enabled !== false
             onToggled: function(next) { root.tilesSet("enabled", next) }
           }
-          Section { visible: root.page === "tiles"; text: "Feel" }
+          Section { visible: root.page === "tiles"; text: PebbleText.t("Feel") }
           Chips {
             visible: root.page === "tiles"
-            options: root.tilesOrder.filter(function(id) { return !!root.tilesPresets[id] }).map(function(id) { return { id: id, label: root.tilesPresets[id].label || id } })
+            options: root.tilesOrder.filter(function(id) { return !!root.tilesPresets[id] }).map(function(id) { return { id: id, label: PebbleText.t(root.tilesPresets[id].label || id) } })
             current: root.tiles.preset || ""
             onPicked: function(id) { root.tilesUsePreset(id) }
           }
@@ -742,14 +740,14 @@ Panel {
               PathPolyline { path: curve.points }
             }
           }
-          Fader { visible: root.page === "tiles"; label: "Duration"; from: 150; to: 500; step: 10; factor: 1; unit: " ms"; value: Number(root.tiles.duration || 300); onCommitted: function(v) { root.tilesSet("duration", Math.round(v)) } }
-          Fader { visible: root.page === "tiles"; label: "Bounce"; from: 0; to: 40; step: 1; factor: 1; value: Number(root.tiles.bounce || 0); onCommitted: function(v) { root.tilesSet("bounce", Math.round(v)) } }
-          Fader { visible: root.page === "tiles"; label: "Travel"; from: 0; to: 100; step: 5; factor: 1; value: Number(root.tiles.travel || 0); onCommitted: function(v) { root.tilesSet("travel", Math.round(v)) } }
+          Fader { visible: root.page === "tiles"; label: PebbleText.t("Duration"); from: 150; to: 500; step: 10; factor: 1; unit: " ms"; value: Number(root.tiles.duration || 300); onCommitted: function(v) { root.tilesSet("duration", Math.round(v)) } }
+          Fader { visible: root.page === "tiles"; label: PebbleText.t("Bounce"); from: 0; to: 40; step: 1; factor: 1; value: Number(root.tiles.bounce || 0); onCommitted: function(v) { root.tilesSet("bounce", Math.round(v)) } }
+          Fader { visible: root.page === "tiles"; label: PebbleText.t("Travel"); from: 0; to: 100; step: 5; factor: 1; value: Number(root.tiles.travel || 0); onCommitted: function(v) { root.tilesSet("travel", Math.round(v)) } }
           Rectangle { visible: root.page === "tiles"; width: parent.width; height: 1; color: root.hair }
           Choice {
             visible: root.page === "tiles"
-            label: "Swipes"
-            options: [{ id: "off", label: "Off" }, { id: "3", label: "3 fingers" }, { id: "4", label: "4 fingers" }]
+            label: PebbleText.t("Swipes")
+            options: [{ id: "off", label: PebbleText.t("Off") }, { id: "3", label: PebbleText.t("3 fingers") }, { id: "4", label: PebbleText.t("4 fingers") }]
             current: root.tiles.swipes === false ? "off" : String(root.tiles.fingers || "3")
             onPicked: function(id) {
               if (id === "off") { root.tilesSet("swipes", false); return }
@@ -759,32 +757,32 @@ Panel {
           }
           Choice {
             visible: root.page === "tiles" && root.tiles.swipes !== false
-            label: "Sideways"
-            options: [{ id: "windows", label: "Windows" }, { id: "workspaces", label: "Workspaces" }, { id: "off", label: "Off" }]
+            label: PebbleText.t("Sideways")
+            options: [{ id: "windows", label: PebbleText.t("Windows") }, { id: "workspaces", label: PebbleText.t("Workspaces") }, { id: "off", label: PebbleText.t("Off") }]
             current: String(root.tiles.swipe_horizontal || "windows")
             onPicked: function(id) { root.tilesSet("swipe_horizontal", id) }
           }
           Choice {
             visible: root.page === "tiles" && root.tiles.swipes !== false
-            label: "Tracking"
-            options: [{ id: "step", label: "One per swipe" }, { id: "follow", label: "Follow fingers" }]
+            label: PebbleText.t("Tracking")
+            options: [{ id: "step", label: PebbleText.t("One per swipe") }, { id: "follow", label: PebbleText.t("Follow fingers") }]
             current: String(root.tiles.tracking || "step")
             onPicked: function(id) { root.tilesSet("tracking", id) }
           }
-          Fader { visible: root.page === "tiles" && root.tiles.swipes !== false; label: "Sensitivity"; from: 50; to: 200; step: 5; factor: 1; value: Number(root.tiles.sensitivity || 100); onCommitted: function(v) { root.tilesSet("sensitivity", Math.round(v)) } }
-          ToggleRow { visible: root.page === "tiles"; label: "Wrap around"; on: root.tiles.wrap !== false; onToggled: function(next) { root.tilesSet("wrap", next) } }
-          ToggleRow { visible: root.page === "tiles"; label: "Fade focus"; on: root.tiles.focus_fade !== false; onToggled: function(next) { root.tilesSet("focus_fade", next) } }
-          ToggleRow { visible: root.page === "tiles"; label: "Preview windows"; sub: "Show the carousel's neighbours while you swipe"; on: root.tiles.preview_windows !== false; onToggled: function(next) { root.tilesSet("preview_windows", next) } }
+          Fader { visible: root.page === "tiles" && root.tiles.swipes !== false; label: PebbleText.t("Sensitivity"); from: 50; to: 200; step: 5; factor: 1; value: Number(root.tiles.sensitivity || 100); onCommitted: function(v) { root.tilesSet("sensitivity", Math.round(v)) } }
+          ToggleRow { visible: root.page === "tiles"; label: PebbleText.t("Wrap around"); on: root.tiles.wrap !== false; onToggled: function(next) { root.tilesSet("wrap", next) } }
+          ToggleRow { visible: root.page === "tiles"; label: PebbleText.t("Fade focus"); on: root.tiles.focus_fade !== false; onToggled: function(next) { root.tilesSet("focus_fade", next) } }
+          ToggleRow { visible: root.page === "tiles"; label: PebbleText.t("Preview windows"); sub: PebbleText.t("Show the carousel's neighbours while you swipe"); on: root.tiles.preview_windows !== false; onToggled: function(next) { root.tilesSet("preview_windows", next) } }
           Caption {
             visible: root.page === "tiles"
-            text: "More: workspace axis, power saver, share codes  ›"
+            text: PebbleText.t("More: workspace axis, power saver, share codes  ›")
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openFull("io.github.denonmaryland.tricky-tiles") }
           }
 
           // ================= Rail
           PageHead {
             visible: root.page === "rail"
-            title: "Rail"
+            title: PebbleText.t("Rail")
             sub: root.railLabel + " · " + root.railSub
             hasSwitch: false
           }
@@ -880,39 +878,39 @@ Panel {
               function onRailChanged() { if (railStage.running) { miniLand.stop(); miniRest.stop(); railStage.hop() } }
             }
           }
-          Section { visible: root.page === "rail"; text: "Feel" }
+          Section { visible: root.page === "rail"; text: PebbleText.t("Feel") }
           Chips {
             visible: root.page === "rail"
             options: root.railPresetList
             current: root.rail.preset
             onPicked: function(id) { root.railPick(id) }
           }
-          Section { visible: root.page === "rail" && root.rail.preset !== "snap"; text: root.rail.preset === "custom" ? "Tune · custom" : "Tune" }
-          Fader { visible: root.page === "rail" && root.rail.preset !== "snap"; label: "Speed"; value: root.rail.speed; onCommitted: function(v) { root.railSet("speed", Math.round(v * 100) / 100) } }
-          Fader { visible: root.page === "rail" && root.rail.preset !== "snap"; label: "Grip"; value: root.rail.flow; onCommitted: function(v) { root.railSet("flow", Math.round(v * 100) / 100) } }
-          Caption { visible: root.page === "rail" && root.rail.preset !== "snap"; width: parent.width; wrapMode: Text.WordWrap; text: "Low is slick: the bar slides past and springs back. High glides in and stops softly." }
-          Fader { visible: root.page === "rail" && root.rail.preset !== "snap"; label: "Film"; tint: root.warm; value: root.rail.film; onCommitted: function(v) { root.railSet("film", Math.round(v * 100) / 100) } }
-          Caption { visible: root.page === "rail" && root.rail.preset !== "snap"; width: parent.width; wrapMode: Text.WordWrap; text: "The slippery layer under the bar: how much of it shows, its ripples and its shine." }
-          Fader { visible: root.page === "rail" && root.rail.preset !== "snap"; label: "Wake"; tint: root.warm; value: root.rail.trail; onCommitted: function(v) { root.railSet("trail", Math.round(v * 100) / 100) } }
+          Section { visible: root.page === "rail" && root.rail.preset !== "snap"; text: root.rail.preset === "custom" ? PebbleText.t("Tune · custom") : PebbleText.t("Tune") }
+          Fader { visible: root.page === "rail" && root.rail.preset !== "snap"; label: PebbleText.t("Speed"); value: root.rail.speed; onCommitted: function(v) { root.railSet("speed", Math.round(v * 100) / 100) } }
+          Fader { visible: root.page === "rail" && root.rail.preset !== "snap"; label: PebbleText.t("Grip"); value: root.rail.flow; onCommitted: function(v) { root.railSet("flow", Math.round(v * 100) / 100) } }
+          Caption { visible: root.page === "rail" && root.rail.preset !== "snap"; width: parent.width; wrapMode: Text.WordWrap; text: PebbleText.t("Low is slick: the bar slides past and springs back. High glides in and stops softly.") }
+          Fader { visible: root.page === "rail" && root.rail.preset !== "snap"; label: PebbleText.t("Film"); tint: root.warm; value: root.rail.film; onCommitted: function(v) { root.railSet("film", Math.round(v * 100) / 100) } }
+          Caption { visible: root.page === "rail" && root.rail.preset !== "snap"; width: parent.width; wrapMode: Text.WordWrap; text: PebbleText.t("The slippery layer under the bar: how much of it shows, its ripples and its shine.") }
+          Fader { visible: root.page === "rail" && root.rail.preset !== "snap"; label: PebbleText.t("Wake"); tint: root.warm; value: root.rail.trail; onCommitted: function(v) { root.railSet("trail", Math.round(v * 100) / 100) } }
           Rectangle { visible: root.page === "rail"; width: parent.width; height: 1; color: root.hair }
           Caption {
             visible: root.page === "rail"
             width: parent.width
             wrapMode: Text.WordWrap
-            text: "Hold any empty part of the bar and drag it round the screen. Right-click an empty part to come back here."
+            text: PebbleText.t("Hold any empty part of the bar and drag it round the screen. Right-click an empty part to come back here.")
           }
           Caption {
             visible: root.page === "rail" && root.rail.preset !== "snap" && !Style.reduceMotion
-            text: "Preview on screen  ›"
+            text: PebbleText.t("Preview on screen  ›")
             color: root.accent
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.railPreview() }
           }
 
           // ================= Display
-          PageHead { visible: root.page === "display"; title: "Display"; sub: root.display; hasSwitch: false }
+          PageHead { visible: root.page === "display"; title: PebbleText.t("Display"); sub: root.display; hasSwitch: false }
           Fader {
             visible: root.page === "display"
-            label: "Brightness"
+            label: PebbleText.t("Brightness")
             from: 0.01; to: 1; step: 0.01
             tint: root.warm
             value: root.brightness
@@ -920,14 +918,14 @@ Panel {
           }
           ToggleRow {
             visible: root.page === "display"
-            label: "Night light"
-            sub: "Warmer screen for the evening"
+            label: PebbleText.t("Night light")
+            sub: PebbleText.t("Warmer screen for the evening")
             on: root.nightOn
             onToggled: function(next) { root.nightOn = next; Quickshell.execDetached(["omarchy", "toggle", "nightlight"]) }
           }
           Caption {
             visible: root.page === "display"
-            text: "More display controls  ›"
+            text: PebbleText.t("More display controls  ›")
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openFull("omarchy.monitor") }
           }
         }

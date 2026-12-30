@@ -5,6 +5,7 @@
 // order: 10
 // subtitle: How the whole desktop looks. Changes apply as you make them.
 // keywords: theme, wallpaper, glass, corners, radius, rounding, roundness, font, typeface, terminal, monospace, rail
+import "../../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -51,7 +52,7 @@ Column {
     onExited: (code) => {
       page.busy = false
       page.busyText = ""
-      if (code !== 0) page.error = "Could not apply this font."
+      if (code !== 0) page.error = PebbleText.t("Could not apply this font.")
       if (page.queued) { var q = page.queued; page.queued = null; page.run(q.argv, q.label) }
     }
   }
@@ -78,8 +79,8 @@ Column {
 
   // ---- header ----------------------------------------------------------------------
   Settings.PageHeader {
-    title: "Appearance"
-    subtitle: "Choose a theme, then tune the details."
+    title: PebbleText.t("Appearance")
+    subtitle: PebbleText.t("Choose a theme, then tune the details.")
   }
 
   // A miniature of the active palette, position and corner settings.
@@ -95,7 +96,7 @@ Column {
       anchors.verticalCenter: parent.verticalCenter
       spacing: 6
       Text {
-        text: "Current theme"
+        text: PebbleText.t("Current theme")
         font.family: Kit.SgTheme.font
         font.pixelSize: 13
         color: Kit.SgTheme.muted
@@ -117,12 +118,12 @@ Column {
         Kit.SgButton {
           kind: "primary"
           icon: "palette"
-          text: "Themes"
+          text: PebbleText.t("Themes")
           onClicked: if (page.host) page.host.open("theme")
         }
         Kit.SgButton {
           icon: "photo"
-          text: "Wallpaper"
+          text: PebbleText.t("Wallpaper")
           onClicked: if (page.host) page.host.open("wallpaper")
         }
       }
@@ -211,24 +212,24 @@ Column {
 
     Kit.SgGroupRow {
       visible: Kit.SgTheme.pebble
-      title: "Window finish"
-      subtitle: "Opacity, blur, raised edges and shadows"
+      title: PebbleText.t("Window finish")
+      subtitle: PebbleText.t("Opacity, blur, raised edges and shadows")
       Row {
         spacing: 8
         Kit.SgButton {
-          text: "Glass"
+          text: PebbleText.t("Glass")
           onClicked: if (page.host) page.host.open("windows/material")
         }
         Kit.SgButton {
-          text: "Depth"
+          text: PebbleText.t("Depth")
           onClicked: if (page.host) page.host.open("windows/depth")
         }
       }
     }
     Kit.SgGroupRow {
       id: corners
-      title: "Corners"
-      subtitle: "Windows and cards"
+      title: PebbleText.t("Corners")
+      subtitle: PebbleText.t("Windows and cards")
       readonly property string helper: page.home + "/.local/share/omarchy-shape/control.py"
       readonly property real base: Kit.DesktopShape.windowBaseline
       readonly property int px: Kit.DesktopShape.original ? Math.round(base) : Math.round(base * Kit.DesktopShape.amount("windows") / 50)
@@ -295,7 +296,7 @@ Column {
           if (code === 0) {
             try { var r = JSON.parse(shapeJob.out); if (r.values) Kit.DesktopShape.committed = r.values } catch (e) {}
           } else {
-            page.error = "Could not apply corners."
+            page.error = PebbleText.t("Could not apply corners.")
           }
           Kit.DesktopShape.draft = null
           corners.committing = false
@@ -321,29 +322,29 @@ Column {
 
     Kit.SgGroupRow {
       visible: Kit.SgTheme.pebble
-      title: page.pebbleRail ? "Rail and frame" : "Desktop shape"
-      subtitle: page.pebbleRail ? "Rail movement and individual corner settings" : "Separate corner settings for each surface"
+      title: page.pebbleRail ? PebbleText.t("Rail and frame") : PebbleText.t("Desktop shape")
+      subtitle: page.pebbleRail ? PebbleText.t("Rail movement and individual corner settings") : PebbleText.t("Separate corner settings for each surface")
       Row {
         spacing: 8
         Kit.SgButton {
           visible: page.pebbleRail
-          text: "Rail"
+          text: PebbleText.t("Rail")
           onClicked: if (page.host) page.host.open("rail")
         }
         Kit.SgButton {
-          text: "Shape"
+          text: PebbleText.t("Shape")
           onClicked: if (page.host) page.host.open("windows/shape")
         }
       }
     }
 
     Kit.SgGroupRow {
-      title: "Monospace font"
-      subtitle: "Terminals and shell text"
+      title: PebbleText.t("Monospace font")
+      subtitle: PebbleText.t("Terminals and shell text")
       Kit.SgDropdown {
         model: page.fonts
         currentIndex: page.fonts.indexOf(page.font)
-        placeholderText: page.font !== "" ? page.font : "Font"
+        placeholderText: page.font !== "" ? page.font : PebbleText.t("Font")
         autoSelect: false
         enabled: !page.busy && page.fonts.length > 0
         menuWidth: 260
@@ -370,9 +371,9 @@ Column {
   Kit.SgDialog {
     id: fontDialog
     icon: "terminal"
-    title: "Change the monospace font?"
-    text: "Terminals and the shell switch to " + page.pendingFont + ". You may need to reopen terminal windows to see the new font."
-    confirmText: "Change font"
-    onAccepted: page.run(["omarchy-font-set", page.pendingFont], "Changing the font…")
+    title: PebbleText.t("Change the monospace font?")
+    text: PebbleText.t("Terminals and the shell switch to ") + page.pendingFont + PebbleText.t(". You may need to reopen terminal windows to see the new font.")
+    confirmText: PebbleText.t("Change font")
+    onAccepted: page.run(["omarchy-font-set", page.pendingFont], PebbleText.t("Changing the font…"))
   }
 }

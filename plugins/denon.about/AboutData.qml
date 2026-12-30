@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -19,18 +20,18 @@ Item {
   property var s: ({})
   property bool loaded: false
   readonly property bool light: Kit.SgTheme.light
-  readonly property var rows: Model.rows(root.s, root.light)
-  readonly property string version: Model.version(root.s)
-  readonly property string details: Model.details(root.s, root.light)
+  readonly property var rows: Model.rows(root.s, root.light, PebbleText.t)
+  readonly property string version: Model.version(root.s, PebbleText.t)
+  readonly property string details: Model.details(root.s, root.light, PebbleText.t)
 
   // "" (never checked) | "checking" | "current" | "available" | "failed"
   property string updateState: ""
   property string updateLine: ""
   property double checkedAt: 0
-  readonly property string statusText: updateState === "checking" ? "Checking…"
-    : updateState === "current" ? "Up to date"
-    : updateState === "available" ? "Update available"
-    : updateState === "failed" ? "Couldn't check" : ""
+  readonly property string statusText: updateState === "checking" ? PebbleText.t("Checking…")
+    : updateState === "current" ? PebbleText.t("Up to date")
+    : updateState === "available" ? PebbleText.t("Update available")
+    : updateState === "failed" ? PebbleText.t("Couldn't check") : ""
   readonly property color statusColor: updateState === "current" ? Kit.SgTheme.success
     : updateState === "available" ? Kit.SgTheme.waiting
     : updateState === "failed" ? Kit.SgTheme.danger : Kit.SgTheme.idle

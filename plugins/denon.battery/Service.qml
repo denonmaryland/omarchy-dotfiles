@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -70,7 +71,7 @@ Item {
 
   Process {
     id: dismissWarningProcess
-    command: ["omarchy-shell", "notifications", "dismiss", "Time to recharge!"]
+    command: ["omarchy-shell", "notifications", "dismiss", PebbleText.t("Time to recharge!")]
   }
 
   Process {

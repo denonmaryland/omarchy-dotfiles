@@ -1,3 +1,4 @@
+import "../../denon.bar/i18n"
 import QtQuick
 import Quickshell.Io
 import qs.Ui
@@ -12,7 +13,7 @@ BarIndicator {
   activeText: icon
   inactiveText: "󰍬"
   activeTooltipText: state
-  inactiveTooltipText: "Dictate"
+  inactiveTooltipText: PebbleText.t("Dictate")
 
   function update(raw) {
     var data = extractData(raw)

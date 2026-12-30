@@ -1,3 +1,4 @@
+import "../denon.bar/i18n"
 import QtQuick
 import QtQuick.Effects
 import Quickshell
@@ -107,10 +108,10 @@ Item {
   }
 
   readonly property var categoryNames: ({
-    Utility: "Utility", Development: "Development", Graphics: "Graphics", AudioVideo: "Media",
-    Audio: "Audio", Video: "Video", Office: "Office", Network: "Internet", WebBrowser: "Web browser",
-    Game: "Game", Settings: "Settings", System: "System", Education: "Education", Science: "Science",
-    FileManager: "File manager", TerminalEmulator: "Terminal", TextEditor: "Text editor"
+    Utility: PebbleText.t("Utility"), Development: PebbleText.t("Development"), Graphics: PebbleText.t("Graphics"), AudioVideo: PebbleText.t("Media"),
+    Audio: "Audio", Video: "Video", Office: PebbleText.t("Office"), Network: "Internet", WebBrowser: PebbleText.t("Web browser"),
+    Game: PebbleText.t("Game"), Settings: PebbleText.t("Settings"), System: PebbleText.t("System"), Education: PebbleText.t("Education"), Science: PebbleText.t("Science"),
+    FileManager: PebbleText.t("File manager"), TerminalEmulator: PebbleText.t("Terminal"), TextEditor: PebbleText.t("Text editor")
   })
 
   // The second column of Paper M: the entry's generic name, else its first
@@ -411,7 +412,7 @@ Item {
             Text {
               x: 24
               anchors.verticalCenter: parent.verticalCenter
-              text: "Apps"
+              text: PebbleText.t("Apps")
               color: Kit.SgTheme.text
               font.family: Kit.SgTheme.font
               font.pixelSize: 14
@@ -423,7 +424,7 @@ Item {
               anchors.verticalCenter: parent.verticalCenter
               width: 280
               query: vm.query
-              placeholder: "Filter apps"
+              placeholder: PebbleText.t("Filter apps")
               count: vm.query !== "" ? vm.apps.length : -1
               onCleared: vm.query = ""
             }
@@ -452,7 +453,7 @@ Item {
                 bottomPadding: 8
                 spacing: 14
                 Text {
-                  text: "Pinned"
+                  text: PebbleText.t("Pinned")
                   color: Kit.SgTheme.faint
                   font.family: Kit.SgTheme.font
                   font.pixelSize: 12
@@ -502,7 +503,7 @@ Item {
                           Text {
                             visible: text !== ""
                             width: parent.width
-                            text: card.run && card.run.count > 0 ? card.run.count + " open" : card.modelData.category
+                            text: card.run && card.run.count > 0 ? card.run.count + PebbleText.t(" open") : card.modelData.category
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             color: Kit.SgTheme.faint
@@ -542,7 +543,7 @@ Item {
                 Text {
                   leftPadding: 12
                   bottomPadding: 10
-                  text: vm.query !== "" ? (vm.apps.length === 1 ? "1 match" : vm.apps.length + " matches") : "All apps"
+                  text: vm.query !== "" ? (vm.apps.length === 1 ? PebbleText.t("1 match") : vm.apps.length + PebbleText.t(" matches")) : PebbleText.t("All apps")
                   color: Kit.SgTheme.faint
                   font.family: Kit.SgTheme.font
                   font.pixelSize: 12
@@ -552,7 +553,7 @@ Item {
                   visible: vm.apps.length === 0
                   leftPadding: 12
                   topPadding: 8
-                  text: vm.query !== "" ? "No apps match “" + vm.query + "”." : "No apps found."
+                  text: vm.query !== "" ? PebbleText.t("No apps match “") + vm.query + "”." : PebbleText.t("No apps found.")
                   textFormat: Text.PlainText
                   color: Kit.SgTheme.faint
                   font.family: Kit.SgTheme.font
@@ -621,7 +622,7 @@ Item {
                       Text {
                         visible: !!row.run
                         anchors.verticalCenter: parent.verticalCenter
-                        text: row.run ? (row.run.workspace !== "" ? "open on " + row.run.workspace : "open") : ""
+                        text: row.run ? (row.run.workspace !== "" ? PebbleText.t("open on ") + row.run.workspace : PebbleText.t("app.open", "open")) : ""
                         textFormat: Text.PlainText
                         color: Kit.SgTheme.faint
                         font.family: Kit.SgTheme.font
@@ -755,7 +756,7 @@ Item {
               x: 16 + 16 + 10
               anchors.verticalCenter: parent.verticalCenter
               width: parent.width - x - 80
-              text: gm.query !== "" ? gm.query : "Search apps"
+              text: gm.query !== "" ? gm.query : PebbleText.t("Search apps")
               textFormat: Text.PlainText
               elide: Text.ElideLeft
               color: gm.query !== "" ? Kit.SgTheme.text : Kit.SgTheme.faint
@@ -775,7 +776,7 @@ Item {
               anchors.right: parent.right
               anchors.rightMargin: 16
               anchors.verticalCenter: parent.verticalCenter
-              text: gm.apps.length === 1 ? "1 app" : gm.apps.length + " apps"
+              text: gm.apps.length === 1 ? "1 app" : gm.apps.length + PebbleText.t(" apps")
               color: Kit.SgTheme.faint
               font.family: Kit.SgTheme.mono
               font.pixelSize: 11
@@ -797,7 +798,7 @@ Item {
             Text {
               visible: gm.apps.length === 0
               anchors.centerIn: parent
-              text: "No apps match."
+              text: PebbleText.t("No apps match.")
               color: Kit.SgTheme.faint
               font.family: Kit.SgTheme.font
               font.pixelSize: 13
@@ -898,13 +899,13 @@ Item {
             Kit.SgButton {
               icon: "grid"
               armed: true
-              tooltip: "Apps"
+              tooltip: PebbleText.t("Apps")
               onClicked: root.hide()
             }
             Kit.SgButton {
               kind: "ghost"
               icon: "trash"
-              tooltip: "Trash"
+              tooltip: PebbleText.t("Trash")
               onClicked: {
                 root.hide()
                 if (!root.dryRun) Quickshell.execDetached(["gio", "open", "trash:///"])

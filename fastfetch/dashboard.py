@@ -1,10 +1,81 @@
 #!/usr/bin/env python3
 """Responsive system showcase, rendered with live Fastfetch data."""
-import json, os, re, shutil, subprocess, sys, tomllib
+import json, locale, os, re, shutil, subprocess, sys, tomllib
 from pathlib import Path
 from datetime import datetime
 ROOT=Path.home()/'.config/fastfetch'
 CURRENT=Path.home()/'.local/state/omarchy/current/theme'
+
+language_file=Path(os.environ.get('OMARCHY_LANGUAGE_FILE', ROOT.parent/'omarchy/language'))
+try: italian=language_file.read_text().strip()=='it'
+except OSError: italian=False
+if italian:
+    try: locale.setlocale(locale.LC_TIME, 'it_IT.UTF-8')
+    except locale.Error: pass
+
+translations={
+    "Model": "Modello",
+    "Processor": "Processore",
+    "Topology": "Struttura",
+    "Boost": "Turbo",
+    "Graphics": "Grafica",
+    "GPU driver": "Driver GPU",
+    "Display": "Schermo",
+    "Board": "Scheda madre",
+    "Memory": "Memoria",
+    "Allocated": "In uso",
+    "Swap used": "Swap in uso",
+    "Root disk": "Disco radice",
+    "Capacity": "Capacità",
+    "Filesystem": "File system",
+    "Processes": "Processi",
+    "Load avg": "Carico medio",
+    "Battery": "Batteria",
+    "Distribution": "Distro",
+    "Architecture": "Architettura",
+    "Uptime": "Acceso da",
+    "Packages": "Pacchetti",
+    "Session": "Sessione",
+    "Snapshot": "Rilevamento",
+    "Theme": "Tema",
+    "Terminal": "Terminale",
+    "Font": "Carattere",
+    "Icons": "Icone",
+    "Cursor": "Puntatore",
+    "Interface": "Interfaccia",
+    "Receive": "Ricezione",
+    "Transmit": "Invio",
+    "RX / TX drops": "Scarti RX/TX",
+    "HARDWARE": "HARDWARE",
+    "TELEMETRY": "DATI IN TEMPO REALE",
+    "SYSTEM": "SISTEMA",
+    "NETWORK": "RETE",
+    "SYSTEM OVERVIEW   ·   HARDWARE / TELEMETRY / DESKTOP": "PANORAMICA   ·   HARDWARE / DATI IN TEMPO REALE / DESKTOP",
+    "02  LIVE TELEMETRY": "02  DATI IN TEMPO REALE",
+    "03  SYSTEM": "03  SISTEMA",
+    "05  NETWORK": "05  RETE",
+    "SYSTEM ONLINE": "SISTEMA ATTIVO",
+    "LIVE DATA · CAPTURED ON RUN": "DATI RILEVATI ALL’AVVIO",
+    "THEME PALETTE  ": "COLORI DEL TEMA  ",
+    "not detected": "non rilevato",
+    "terminal default": "predefinito",
+    "offline": "non in linea",
+    "Dashboard data unavailable:": "Dati del sistema non disponibili:",
+    "Charging": "In carica",
+    "Discharging": "In uso",
+    "Not charging": "Non in carica",
+    "AC Connected": "Alimentatore collegato",
+    "Full": "Carica completa",
+    "AC connected": "Alimentatore collegato",
+    "threads": "thread",
+    "cores": "core",
+    "d": "g"
+}
+def tr(text): return translations.get(text, text) if italian else text
+def decimal(n, digits=1):
+    text=f'{n:.{digits}f}'
+    return text.replace('.', ',') if italian else text
+
 try: theme=tomllib.loads((CURRENT/'colors.toml').read_text())
 except (OSError,ValueError): theme={}
 def brand_name():
@@ -38,11 +109,11 @@ try:
     result=subprocess.run(['fastfetch','--config','none','--structure',modules,'--format','json'],capture_output=True,text=True,timeout=12,check=True)
     data={x['type'].lower():x.get('result') for x in json.loads(result.stdout)}
 except (subprocess.SubprocessError,ValueError) as e:
-    print('Dashboard data unavailable:',e); sys.exit(1)
+    print(tr('Dashboard data unavailable:'),e); sys.exit(1)
 def d(k): return data.get(k) or {}
 def first(k): return next(iter(data.get(k) or []),{})
-def size(n): return f'{n/1024**3:.1f} GiB'
-def rate(n): return f'{n/1024:.1f} KiB/s'
+def size(n): return f'{decimal(n/1024**3)} GiB'
+def rate(n): return f'{decimal(n/1024)} KiB/s'
 def run(args,fallback='unknown'):
     try: return subprocess.check_output(args,text=True,stderr=subprocess.DEVNULL,timeout=2).strip()
     except (OSError,subprocess.SubprocessError): return fallback
@@ -59,10 +130,10 @@ def resource(key):
     if isinstance(v,list): v={k:sum(x.get(k,0) for x in v) for k in ('total','used')}
     total=v.get('total',0); used=v.get('used',0)
     return meter(used/total*100 if total else 0),f'{size(used)} / {size(total)}'
-hardware=[('Model',d('host').get('name','')),('Processor',cpu.get('cpu','')),('Topology',f"{cores.get('physical','?')} cores / {cores.get('logical','?')} threads"),('Boost',f"{cpu.get('frequency',{}).get('max',0)/1000:.2f} GHz"),('Graphics',gpu.get('name','')),('GPU driver',gpu.get('driver','')),('Display',f"{display.get('output',{}).get('width','?')} × {display.get('output',{}).get('height','?')}  /  {display.get('output',{}).get('refreshRate',0):.0f} Hz"),('Board',d('board').get('name','')),('Firmware',d('bios').get('version',''))]
+hardware=[('Model',d('host').get('name','')),('Processor',cpu.get('cpu','')),('Topology',f"{cores.get('physical','?')} {tr('cores')} / {cores.get('logical','?')} {tr('threads')}"),('Boost',f"{decimal(cpu.get('frequency',{}).get('max',0)/1000,2)} GHz"),('Graphics',gpu.get('name','')),('GPU driver',gpu.get('driver','')),('Display',f"{display.get('output',{}).get('width','?')} × {display.get('output',{}).get('height','?')}  /  {display.get('output',{}).get('refreshRate',0):.0f} Hz"),('Board',d('board').get('name','')),('Firmware',d('bios').get('version',''))]
 ram_meter,ram_size=resource('memory'); swap_meter,swap_size=resource('swap'); db=disk.get('bytes',{}); total=db.get('total',1); used=total-db.get('free',total)
-telemetry=[('CPU',meter(sum(usage)/len(usage))),('Memory',ram_meter),('Allocated',ram_size),('Swap',swap_meter),('Swap used',swap_size),('Root disk',meter(used/total*100)),('Capacity',f'{size(used)} / {size(total)}'),('Filesystem',disk.get('filesystem','')),('Processes',f"{proc.get('processes','?')} / {proc.get('threads','?')} threads"),('Load avg','  '.join(f'{x:.2f}' for x in (data.get('loadavg') or []))),('Battery',f"{bat.get('capacity',0):.0f}%  /  {', '.join(bat.get('status',[]))}")]
-system=[('Distribution',f'{BRAND} · Arch Linux'),('Kernel',kernel.get('release','')),('Architecture',kernel.get('architecture','')),('Uptime',f'{up//86400}d {up%86400//3600}h {up%3600//60}m'),('Packages',str(d('packages').get('all','?'))),('Session',wm.get('protocolName','')),('Snapshot',datetime.now().strftime('%H:%M:%S  /  %d %b %Y'))]
+telemetry=[('CPU',meter(sum(usage)/len(usage))),('Memory',ram_meter),('Allocated',ram_size),('Swap',swap_meter),('Swap used',swap_size),('Root disk',meter(used/total*100)),('Capacity',f'{size(used)} / {size(total)}'),('Filesystem',disk.get('filesystem','')),('Processes',f"{proc.get('processes','?')} / {proc.get('threads','?')} {tr('threads')}"),('Load avg','  '.join(decimal(x,2) for x in (data.get('loadavg') or []))),('Battery',f"{bat.get('capacity',0):.0f}%  /  {', '.join(map(tr,bat.get('status',[])))}")]
+system=[('Distribution',f'{BRAND} · Arch Linux'),('Kernel',kernel.get('release','')),('Architecture',kernel.get('architecture','')),('Uptime',f"{up//86400}{tr('d')} {up%86400//3600}h {up%3600//60}m"),('Packages',str(d('packages').get('all','?'))),('Session',wm.get('protocolName','')),('Snapshot',datetime.now().strftime('%H:%M:%S  /  %d %b %Y'))]
 term=d('terminal'); font=d('terminalfont')
 # The outer Fastfetch process otherwise looks like a terminal to the inner one.
 terminal_name=''
@@ -76,8 +147,8 @@ for _ in range(32):
         pid=int(re.search(r'^PPid:\s+(\d+)',status,re.M).group(1))
         if pid<=1: break
     except (OSError,AttributeError,ValueError): break
-terminal_label=terminal_name or 'not detected'
-font_label='terminal default'
+terminal_label=terminal_name or tr('not detected')
+font_label=tr('terminal default')
 if terminal_name in ('foot','footclient'):
     try:
         conf=(Path.home()/'.config/foot/foot.ini').read_text()
@@ -85,12 +156,14 @@ if terminal_name in ('foot','footclient'):
     except (OSError,AttributeError): pass
 
 desktop=[('Theme',name),('Compositor',wm.get('prettyName','')+' '+wm.get('version','')),('Terminal',terminal_label),('Font',font_label),('Shell',Path(os.environ.get('SHELL','bash')).name),('GTK',d('theme').get('theme2','')),('Icons',d('icons').get('icons2','')),('Cursor',d('cursor').get('theme',''))]
-network=[('Interface',net.get('name','offline')),('Receive',rate(net.get('rxBytes',0))),('Transmit',rate(net.get('txBytes',0))),('RX / TX drops',f"{net.get('rxDrops',0)} / {net.get('txDrops',0)}")]
+network=[('Interface',net.get('name',tr('offline'))),('Receive',rate(net.get('rxBytes',0))),('Transmit',rate(net.get('txBytes',0))),('RX / TX drops',f"{net.get('rxDrops',0)} / {net.get('txDrops',0)}")]
 def card(title,rows,w):
+    title=tr(title)
     inner=w-4
     lines=[A+'╭─ '+B+title+R+A+' '+'─'*max(0,w-len(title)-5)+'╮'+R]
     for key,value in rows:
         if not value: continue
+        key=tr(key)
         if '\033' in str(value): content=C+f'{key:<12} '+F+str(value)
         else: content=C+f'{key:<12} '+F+clip(value,inner-13)
         lines.append(A+'│ '+pad(content,inner)+A+' │'+R)
@@ -108,7 +181,7 @@ lw=max(map(len,logo)); gap=3
 print()
 heading=' '.join(BRAND.upper())+'   /   '+name.upper()
 print(B+A+heading+R)
-subtitle='SYSTEM OVERVIEW   ·   HARDWARE / TELEMETRY / DESKTOP'
+subtitle=tr('SYSTEM OVERVIEW   ·   HARDWARE / TELEMETRY / DESKTOP')
 print(M+clip(subtitle,cols)+R)
 print(M+'━'*cols+R)
 print()
@@ -133,6 +206,6 @@ else:
             print('\n'.join(card(title,rows,cols))); print()
 print()
 print(M+'─'*cols+R)
-print(A+'THEME PALETTE  '+''.join(color(k,v)+'████ ' for k,v in [('background','#0f1d22'),('muted','#5d7d84'),('cyan','#6fbdd0'),('accent','#eabb6a'),('green','#8db598'),('red','#dc665d'),('magenta','#c995a8'),('foreground','#dce8e4')])+R)
-print(G+'● '+F+'SYSTEM ONLINE'+M+'   /   '+name+'   /   '+ 'LIVE DATA · CAPTURED ON RUN'+R)
+print(A+tr('THEME PALETTE  ')+''.join(color(k,v)+'████ ' for k,v in [('background','#0f1d22'),('muted','#5d7d84'),('cyan','#6fbdd0'),('accent','#eabb6a'),('green','#8db598'),('red','#dc665d'),('magenta','#c995a8'),('foreground','#dce8e4')])+R)
+print(G+'● '+F+tr('SYSTEM ONLINE')+M+'   /   '+name+'   /   '+ tr('LIVE DATA · CAPTURED ON RUN')+R)
 print()

@@ -5,6 +5,7 @@
 // order: 10
 // subtitle: Brightness, night light and connected displays.
 // keywords: brightness, night light, warmth, temperature, monitor, screens, resolution, refresh, scale, layout, arrangement
+import "../../denon.bar/i18n"
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -29,7 +30,7 @@ Column {
       || monitors.find(function(m) { return m.focused }) || monitors[0] || null
   }
 
-  function label(m) { return m ? (/^(eDP|LVDS|DSI)-/.test(m.name) ? "Built-in" : m.name) : "" }
+  function label(m) { return m ? (/^(eDP|LVDS|DSI)-/.test(m.name) ? PebbleText.t("Built-in") : m.name) : "" }
   function refresh() {
     if (monitor) monitor.refresh()
     if (!monProc.running) monProc.running = true
@@ -44,7 +45,7 @@ Column {
     stdout: StdioCollector {}
     stderr: StdioCollector {}
     onExited: (code) => {
-      page.error = code ? "Could not set the night light temperature." : ""
+      page.error = code ? PebbleText.t("Could not set the night light temperature.") : ""
       if (page.monitor) page.monitor.refresh()
     }
   }
@@ -68,8 +69,8 @@ Column {
   Component.onCompleted: refresh()
 
   Settings.PageHeader {
-    title: "Display"
-    subtitle: "Adjust the focused screen and inspect your layout."
+    title: PebbleText.t("Display")
+    subtitle: PebbleText.t("Adjust the focused screen and inspect your layout.")
   }
 
   Kit.SgGroup {
@@ -83,7 +84,7 @@ Column {
       Text {
         x: 16
         anchors.verticalCenter: parent.verticalCenter
-        text: "Brightness"
+        text: PebbleText.t("Brightness")
         color: parent.enabled ? Kit.SgTheme.text : Kit.SgTheme.disabled
         font.family: Kit.SgTheme.font
         font.pixelSize: 13
@@ -106,7 +107,7 @@ Column {
         anchors.verticalCenter: parent.verticalCenter
         width: 48
         horizontalAlignment: Text.AlignRight
-        text: page.brightness >= 0 ? Math.round(brightSlider.value) + "%" : "N/A"
+        text: page.brightness >= 0 ? Math.round(brightSlider.value) + "%" : PebbleText.t("N/A")
         color: Kit.SgTheme.muted
         font.family: Kit.SgTheme.mono
         font.pixelSize: 12
@@ -114,8 +115,8 @@ Column {
       Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Kit.SgTheme.groupDivider; visible: parent.divider }
     }
     Kit.SgGroupRow {
-      title: "Night light"
-      subtitle: page.nightOn ? "Warms the screen · on at " + page.nightTemp + " K" : "Warms the screen to 4000 K when on"
+      title: PebbleText.t("Night light")
+      subtitle: page.nightOn ? PebbleText.t("Warms the screen · on at ") + page.nightTemp + " K" : PebbleText.t("Warms the screen to 4000 K when on")
       Kit.SgSwitch {
         checked: page.nightOn
         autoToggle: false
@@ -132,12 +133,12 @@ Column {
         x: 16
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
-        Text { text: "Warmth"; color: parent.parent.enabled ? Kit.SgTheme.text : Kit.SgTheme.disabled; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
+        Text { text: PebbleText.t("Warmth"); color: parent.parent.enabled ? Kit.SgTheme.text : Kit.SgTheme.disabled; font.family: Kit.SgTheme.font; font.pixelSize: 13; font.weight: Font.Medium }
       }
       Text {
         x: 84
         anchors.verticalCenter: parent.verticalCenter
-        text: page.nightOn ? "Until night light is turned off" : "While night light is on"
+        text: page.nightOn ? PebbleText.t("Until night light is turned off") : PebbleText.t("While night light is on")
         color: Kit.SgTheme.faint
         font.family: Kit.SgTheme.font
         font.pixelSize: 12
@@ -177,11 +178,11 @@ Column {
   Item {
     width: parent.width
     height: 32
-    Kit.SgSectionHeader { text: "Screen layout"; anchors.verticalCenter: parent.verticalCenter }
+    Kit.SgSectionHeader { text: PebbleText.t("Screen layout"); anchors.verticalCenter: parent.verticalCenter }
     Kit.SgButton {
       anchors.right: parent.right
       icon: "refresh"
-      text: "Refresh"
+      text: PebbleText.t("Refresh")
       small: true
       enabled: !monProc.running
       onClicked: page.refresh()
@@ -263,7 +264,7 @@ Column {
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
         text: page.chosen ? page.label(page.chosen) + "  ·  " + page.chosen.width + " × " + page.chosen.height
-          + "  ·  " + page.chosen.refresh + " Hz  ·  " + Math.round(page.chosen.scale * 100) + "%" : "No active displays found"
+          + "  ·  " + page.chosen.refresh + " Hz  ·  " + Math.round(page.chosen.scale * 100) + "%" : PebbleText.t("No active displays found")
         textFormat: Text.PlainText
         color: Kit.SgTheme.muted
         font.family: Kit.SgTheme.font

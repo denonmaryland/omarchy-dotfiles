@@ -1,3 +1,4 @@
+import "../i18n"
 import QtQuick
 
 // Solid Glass dropdown: the trigger is clear glass with a
@@ -10,7 +11,7 @@ Item {
   id: root
   property var model: []
   property int currentIndex: -1
-  property string placeholderText: "Choose"
+  property string placeholderText: PebbleText.t("Choose")
   property bool large: false
   property bool fill: false
   property bool autoSelect: true

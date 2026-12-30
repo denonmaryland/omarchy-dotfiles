@@ -187,6 +187,47 @@ function preferProviderSubmenus(items, providerNames) {
   return next
 }
 
+// Only translate display fields. Preserve the English labels for search and
+// merge user entries last so they retain their custom names and actions.
+function localizedMenu(defaultItems, userItems, catalog, canSwitch, language, t) {
+  var rows = defaultItems.map(function(row) {
+    var labels = catalog[row.id]
+    if (!labels) return row
+    var item = Object.assign({}, row)
+    item.searchTerms = (row.searchTerms || []).concat([row.label])
+    if (labels.label) item.label = labels.label
+    if (labels.title) item.title = labels.title
+    if (labels.description) item.description = labels.description
+    return item
+  })
+  var custom = userItems.map(function(row) {
+    if (language !== "it" || row.id !== "appearance.lockscreen" || row.label !== "Lock Screen"
+        || row.description !== "Hello Lock settings" || row.action !== "omarchy-shell lock settings") return row
+    return Object.assign({}, row, {
+      label: t("Lock screen"), description: t("Hello Lock settings"),
+      searchTerms: (row.searchTerms || []).concat([row.label])
+    })
+  })
+  if (canSwitch) {
+    rows.push(normalizeItem("pebble-language", {
+      label: t("Language"), icon: "", searchTerms: ["lingua", "language", "italiano", "english"],
+      description: t("Desktop and new apps")
+    }))
+    var choices = [["it", "Italiano"], ["en", "English"]]
+    choices.forEach(function(pair) {
+      var active = pair[0] === language
+      rows.push(normalizeItem("pebble-language." + pair[0], {
+        label: pair[1], icon: active ? "✓" : "", action: "~/.local/bin/pebble-language " + pair[0],
+        description: active ? t("Current") : ""
+      }))
+    })
+  }
+  var merged = mergeMenuSources(rows, custom)
+  if (catalog.root && !userItems.some(function(row) { return row.id === "root" }) && merged.items.root.label === "Go")
+    merged.items.root.label = catalog.root.label || "Go"
+  return merged
+}
+
 function mergeMenuSources(defaultItems, userItems) {
   var nextItems = ({})
   var nextOrder = []
@@ -631,6 +672,7 @@ if (typeof module !== "undefined") {
     keepMenuRows: keepMenuRows,
     remapRenamedSections: remapRenamedSections,
     preferProviderSubmenus: preferProviderSubmenus,
+    localizedMenu: localizedMenu,
     mergeMenuSources: mergeMenuSources,
     mergeAppRows: mergeAppRows,
     swapProviderRows: swapProviderRows,
